@@ -6,16 +6,17 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "tsc -b packages/bazi packages/mcp",
+    "check:source": "bun scripts/check-source.ts",
+    "build": "tsc -p packages/bazi/tsconfig.build.json",
+    "typecheck": "tsc -b packages/mcp",
     "test": "bun test --path-ignore-patterns='**/dist/**' --path-ignore-patterns='apps/**'",
-    "check": "bun run typecheck && bun run test",
-    "changeset": "changeset",
+    "check": "bun run check:source && bun run build && bun run typecheck && bun run test",
     "engine:nsh": "bun scripts/build-nsh-engine.ts",
     "theme:playground": "bun scripts/theme/build-playground-theme.ts"
   },
   "devDependencies": {
-    "@changesets/cli": "2.29.7",
     "@types/bun": "1.3.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "tzdata": "1.0.52"
   }
 }

@@ -1,11 +1,13 @@
 /** Named injury carriers only. Qualification/strength belong to school, not this table. */
-import type {BranchName,StemName} from "../core-types";
-import type {TableSourceRef} from "./source-ref";
+import { type BranchName, type StemName, type TableSourceRef } from "@iching/core";
+
+
 
 export const BRANCH_HARM_INJURY_SOURCE: TableSourceRef = {
   document:"author_guidance: AstroZi, 2026-09-16 / 2026-09-17",
-  locator:"作者裁定 38/40/46/57 条",
+  locator:"docs/researches/20260916-root-source-guidance.md §38/40/46/57",
   note:"子未穿，是子的本气癸水受伤。丑午穿，午本气丁火受伤。申亥穿，是亥中长生甲木受伤。卯辰穿，是辰中本气土受伤。酉戌穿，是酉中本气辛金受伤。寅巳穿是寅中本气甲木受伤。\n亥穿申，就是甲木克戊土。寅穿巳也是甲木克戊土\n是互伤，但须看谁的力量大，则另一方受伤重。通常是以本气对应的十神来应事。",
+  upstream:{kind:"no_upstream",reason:"作者38/40/46/57的逐方向受伤藏干细表；既有AstroZi六害配对没有这些受伤对象及互伤裁定，不作为上游同表。"},
 };
 export interface BranchHarmInjury {
   readonly source:BranchName;

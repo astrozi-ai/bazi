@@ -1,12 +1,18 @@
-import { BRANCHES, STEMS } from "../chart/constants";
-import type { BranchName, StemName } from "../core-types";
-import type { TableSourceRef } from "../tables/source-ref";
+import { BRANCHES, STEMS, type BranchName, type StemName, type TableSourceRef } from "@iching/core";
 
-/** 六甲旬空的通用规则由作者裁定。 */
+
+
+
+/** 六甲旬空的通用规则由作者裁定；上游实现血缘单独记录。 */
 export const sourceRef: TableSourceRef = {
   document: "author_guidance: AstroZi, 2026-11-06",
-  locator: "作者裁定",
+  locator: "https://github.com/Ancienttwo/fortune-algo/issues/43",
   note: "六甲旬空属于通用规则；八字一般同时用年空、日空，月柱、时柱不起空。",
+  upstream: {
+    kind: "counterpart",
+    symbol: "packages/bazi-core/src/algorithms/shensha.ts#getKongWang",
+    note: "抽取自 AstroZi @ c3453f7352d7925eba09965d1301586cec8d5bf8；AstroZi 仅是实现血缘，不是原书出处。",
+  },
 };
 
 function getSixtyCycleIndex(stem: string, branch: string): number {
@@ -48,6 +54,6 @@ export function getKongWang(dayStem: StemName, dayBranch: BranchName): readonly 
     50: "甲寅旬",
   };
   const xunHead = xunHeadMap[xunHeadIndex];
-  if (xunHead === undefined) throw new Error(`无效干支配对：${dayStem}${dayBranch} 不属于六十甲子`);
+  if (xunHead === undefined) throw new Error(`无效旬首索引：${xunHeadIndex}`);
   return xunMap[xunHead];
 }

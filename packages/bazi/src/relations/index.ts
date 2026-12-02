@@ -4,7 +4,8 @@
  * 规则：chart 计算、engine 求值、school 节点都只能从这里读六合/六冲/六穿/六破/
  * 三刑/三合/三会/禄/刃/库/暗合/天干五合与相克。任何模块都不得自带第二份关系表。
  *
- * 争议成员（相绝、土库）不在这里，也没有默认值；见 `./contested.ts`。
+ * 争议成员（土库）不在这里，也没有默认值；见 `./contested.ts`。相绝按作者 2026-12-03 裁定取
+ * 书中对称四组，见 `./branch-absolute.ts`。
  */
 
 export {
@@ -43,14 +44,14 @@ export {
   isYangRenPosition,
   isYinRenPosition,
   stemHiddenHarmony,
-} from "./branch-relations";
+} from "./branch-relations.ts";
 export type {
   BranchInteractionResult,
   HiddenStemRole,
   SpouseStarPosition,
   SpouseStarVisibility,
   StemHiddenHarmonyResult,
-} from "./branch-relations";
+} from "./branch-relations.ts";
 
 export {
   analyzeStemRelation,
@@ -60,12 +61,13 @@ export {
   isStemClash,
   isStemCombination,
   STEM_COMBINATION_PAIRS,
-} from "./stem-relations";
+} from "./stem-relations.ts";
+
+export { BRANCH_ABSOLUTE_SOURCE, getBranchAbsolute, isBranchAbsolute } from "./branch-absolute.ts";
 
 export {
-  BRANCH_ABSOLUTE_CONTEST,
   CONTESTED_RELATIONS,
   CONTESTED_STORAGE_ELEMENTS,
   EARTH_STORAGE_CONTEST,
-} from "./contested";
-export type { ContestedRelation, ContestedVariant } from "./contested";
+} from "./contested.ts";
+export type { ContestedRelation, ContestedVariant } from "./contested.ts";

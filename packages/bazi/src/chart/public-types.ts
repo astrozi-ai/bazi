@@ -1,17 +1,14 @@
 export type {
-	BranchName,
-	ElementName,
-	StemName,
-	TenGodType,
-} from "../core-types";
+  TenGodType,
+} from "../core-types.ts";
 export type {
 	BranchInteractionResult,
 	HiddenStemRole,
 	SpouseStarPosition,
 	SpouseStarVisibility,
 	StemHiddenHarmonyResult,
-} from "../relations";
-export type { LongevityState } from "./longevityStates";
+} from "../relations/index.ts";
+export type { LongevityState } from "./longevityStates.ts";
 export type {
 	BasicChartResult,
 	ChartCalculationError,
@@ -32,7 +29,6 @@ export type {
 	PerformanceMetrics,
 	StemBranchPair,
 	TenGodAnalysis,
-	TenGodPattern,
 	TenGodRelationship,
 	ValidationResult,
-} from "./types";
+} from "./types.ts";

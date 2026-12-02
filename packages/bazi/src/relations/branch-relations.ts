@@ -7,10 +7,13 @@
  *              禄、刃、库、支对支暗合，以及天干×藏干暗合。任何 school 或 engine
  *              节点都必须从这里读关系，不得自带副本。
  *
- * 源自 AstroZi 排盘引擎的关系表，按作者裁定重写。
+ * 抽取自 AstroZi `packages/bazi-core/src/chart/branchRelations.ts`
+ * @ commit b2d482e6048234c9f7c70619ce795516f1a75ef1，改写点见
+ * `engine/upstream-manifest.json` 与 `./upstream-diff.test.ts`。
  */
 
-import type { BranchName } from "../core-types";
+import { type BranchName, type ElementName, type StemName, STEM_ELEMENTS } from "@iching/core";
+
 
 // ============================================================
 // 🔧 地支关系常量定义 (内部使用)
@@ -58,8 +61,9 @@ const HARMONY_PAIRS: Record<BranchName, BranchName> = {
  * 🌟 地支六合化神表
  * 子丑合化土, 寅亥合化木, 卯戌合化火, 辰酉合化金, 巳申合化水, 午未合化土
  *
- * 书源：《八字命稿精要》做局总论「午未合土：午生未土火势愈旺；合成燥土」（亦见
- * 「午未合——日月之光，合土生火」）。
+ * 书源：《八字命稿精要》做局总论「午未合土：午生未土火势愈旺；合成燥土」（导出件
+ * 第 1068 行；亦见第 814 行「午未合——日月之光，合土生火」；
+ * snapshotSha256=9277544696d12a1e36b22b8607563f041e8dc2e8d6b2afbf150d17ece78adcd4）。
  * （作者授权修正 2026-09-17：午未 火→土。原表误作「午未合化火」，与书例六合同一
  * 段的其余五组全部逐条吻合，唯此一组相抵。作者补注（2026-09-17）：午未有一说是
  * 合火，也有可能是与子丑的湿土对应为燥土——合火为竞争异说，燥土读法与书例
@@ -473,7 +477,7 @@ export function isThreeGathering(
 // 天干临官之位
 // ============================================================
 
-import type { ElementName, StemName } from "../core-types";
+
 
 /**
  * 天干禄表 - 天干临官之位
@@ -655,7 +659,7 @@ export function isKuPosition(element: ElementName, branch: BranchName): boolean 
 // 🔬 综合地支作用分析 (Comprehensive Branch Interaction Analysis)
 // ============================================================
 
-import { BRANCH_HIDDEN_STEMS, STEM_ELEMENTS } from "../chart/constants";
+import { BRANCH_HIDDEN_STEMS } from "../chart/constants.ts";
 
 /**
  * 地支综合作用分析结果
@@ -862,7 +866,7 @@ export function getHiddenStemNames(branch: BranchName): StemName[] {
 // 🔗 暗合关系 (Hidden Harmony / Secret Combination)
 // ============================================================
 
-import { STEM_COMBINATION_PAIRS } from "./stem-relations";
+import { STEM_COMBINATION_PAIRS } from "./stem-relations.ts";
 
 /**
  * 地支暗合表（支对支）
@@ -872,10 +876,11 @@ import { STEM_COMBINATION_PAIRS } from "./stem-relations";
  * 中气／余气藏干不参与。逐对核本气：寅(甲)丑(己)＝甲己合、午(丁)亥(壬)＝丁壬合、
  * 卯(乙)申(庚)＝乙庚合、子(癸)戌(戊)＝戊癸合。
  *
- * 被该裁定覆盖的书文：暗合表「寅丑、午亥、卯申、子巳」里的子巳一项（子本气癸、巳本气丙，
- * 不相合；书中另一处用的是「子中癸水合巳中戊土」，戊是巳的中气藏干），以及「四绝均含暗合
+ * 被该裁定覆盖的书行（导出件 sha256 9277544696d12a1e36b22b8607563f041e8dc2e8d6b2afbf150d17ece78adcd4）：
+ * 行 945 暗合表「寅丑、午亥、卯申、子巳」里的子巳一项（子本气癸、巳本气丙，不相合；
+ * 行 1084 用的是「子中癸水合巳中戊土」，戊是巳的中气藏干）、行 1046「四绝均含暗合
  * （如子巳暗合、寅酉暗合）」。书文保留为历史，落码以作者口径为准。
- * 子戌在书的暗合表里漏列，书中却有六处用它立论。
+ * 子戌在行 945 的表里漏列，书自己在行 3412、3591、3688、3868、4121、4170 六处用它立论。
  *
  * 这张表**手写**，不从「本气＋五合」推导：按同一原则本气也相合的还有 寅未(甲己)、
  * 子辰(戊癸)、巳酉(丙辛)，作者没有点名，一对都不收。

@@ -3,28 +3,27 @@
  * 负责计算年月日时四柱的核心算法
  */
 
-import type { BranchName, StemName } from "../core-types";
-import { assertGregorianChartInput, buildChartTimeContext } from "./chartTimeContext";
-import {
-  BRANCH_ELEMENTS,
-  BRANCH_HIDDEN_STEMS,
-  MONTH_ORDER_ELEMENTS,
-  NAYIN_TABLE,
-  SEASON_MAP,
-  STEM_ELEMENTS,
-} from "./constants";
+import { type BranchName, type StemName, BRANCH_ELEMENTS, STEM_ELEMENTS } from "@iching/core";
+
+import { fourPillarsOf, type GanZhi } from "@iching/core/calendar";
+import { BirthInputError } from "@iching/core/time";
+import { assertGregorianChartInput, buildChartTimeContext } from "./chartTimeContext.ts";
+import { BRANCH_HIDDEN_STEMS, MONTH_ORDER_ELEMENTS, NAYIN_TABLE, SEASON_MAP } from "./constants.ts";
 import type {
   ChartCalculationInput,
-  ChartTimeContext,
-  EightChar,
   FourPillars,
   HiddenStem,
   IChartCalculator,
-  SixtyCycle,
   StemBranchPair,
-} from "./types";
-import { ChartCalculationError } from "./types";
+  ChartTimeContext,
+} from "./types.ts";
+import { ChartCalculationError } from "./types.ts";
 
+/**
+ * 年柱、月柱按真实时刻和节气时刻做绝对比较（`beijingTime` 只是这个时刻的写法，不是换算成北京时间）；
+ * 日柱、时柱读 `dayHourTime`（`none` 档是出生地标准时间，真太阳时两档是太阳钟面）。干支由
+ * `@iching/core/calendar` 的 `fourPillarsOf` 给出，规则出处见那里。
+ */
 export class FourPillarsCalculator implements IChartCalculator {
   /**
    * 计算四柱八字
@@ -39,25 +38,22 @@ export class FourPillarsCalculator implements IChartCalculator {
       this.validateInput(input);
 
       // 1. 转换时间对象
-      const { solarTime } = context ?? buildChartTimeContext(input);
+      const timeContext = context ?? buildChartTimeContext(input);
 
-      // 2. 计算八字（基于具体时辰）
-      // 注意：tyme4ts 的 LunarDay 不提供 getEightChar()
-      // 需从 SolarTime 获取对应的 LunarHour 再取八字
-      const eightChar = solarTime.getLunarHour().getEightChar() as EightChar;
+      // 2. 计算干支：年柱、月柱按真实时刻比节气，日柱、时柱取 dayHourTime
+      const pillars = fourPillarsOf(timeContext.beijingTime, timeContext.dayHourTime, input.dayBoundaryRule);
 
       // 3. 构建四柱
       const fourPillars: FourPillars = {
-        year: this.createPillar(eightChar.getYear(), "year", 0),
-        month: this.createPillar(eightChar.getMonth(), "month", 1),
-        day: this.createPillar(eightChar.getDay(), "day", 2),
-        hour: this.createPillar(eightChar.getHour(), "hour", 3),
+        year: this.createPillar(pillars.year, "year", 0),
+        month: this.createPillar(pillars.month, "month", 1),
+        day: this.createPillar(pillars.day, "day", 2),
+        hour: this.createPillar(pillars.hour, "hour", 3),
 
         // 计算附加信息
-        dayMaster: eightChar.getDay().getHeavenStem().getName() as StemName,
-        monthOrder:
-          MONTH_ORDER_ELEMENTS[eightChar.getMonth().getEarthBranch().getName() as BranchName],
-        season: SEASON_MAP[eightChar.getMonth().getEarthBranch().getName() as BranchName],
+        dayMaster: pillars.day.stem,
+        monthOrder: MONTH_ORDER_ELEMENTS[pillars.month.branch],
+        season: SEASON_MAP[pillars.month.branch],
 
         // 初始化统计
         elementCount: { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 },
@@ -73,7 +69,6 @@ export class FourPillarsCalculator implements IChartCalculator {
           偏印: 0,
           正印: 0,
         },
-        hiddenStemCount: { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 },
       };
 
       // 4. 计算统计信息
@@ -81,6 +76,7 @@ export class FourPillarsCalculator implements IChartCalculator {
 
       return fourPillars;
     } catch (error) {
+      if (error instanceof BirthInputError && error.code === "TIMEZONE_DATA_NOT_INITIALIZED") throw error;
       throw new ChartCalculationError(
         `四柱计算失败: ${error instanceof Error ? error.message : "未知错误"}`,
         "FOUR_PILLARS_CALCULATION_ERROR",
@@ -93,12 +89,10 @@ export class FourPillarsCalculator implements IChartCalculator {
    * 创建柱对象
    */
   private createPillar(
-    sixtyCycle: SixtyCycle,
+    { stem, branch }: GanZhi,
     pillarType: "year" | "month" | "day" | "hour",
     pillarIndex: number
   ): StemBranchPair {
-    const stem = sixtyCycle.getHeavenStem().getName() as StemName;
-    const branch = sixtyCycle.getEarthBranch().getName() as BranchName;
 
     const element = STEM_ELEMENTS[stem];
     const branchElement = BRANCH_ELEMENTS[branch];
@@ -114,7 +108,7 @@ export class FourPillarsCalculator implements IChartCalculator {
       );
     }
 
-    const ganZhi = sixtyCycle.toString();
+    const ganZhi = `${stem}${branch}`;
 
     const pillar: StemBranchPair = {
       stem,
@@ -158,7 +152,6 @@ export class FourPillarsCalculator implements IChartCalculator {
 
     // 重置计数器
     fourPillars.elementCount = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
-    fourPillars.hiddenStemCount = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
 
     pillars.forEach((pillar) => {
       // 统计天干五行
@@ -170,11 +163,6 @@ export class FourPillarsCalculator implements IChartCalculator {
       if (pillar.branchElement) {
         fourPillars.elementCount[pillar.branchElement]++;
       }
-
-      // 统计藏干五行
-      pillar.hiddenStems?.forEach((hiddenStem) => {
-        fourPillars.hiddenStemCount[hiddenStem.element] += hiddenStem.weight;
-      });
     });
   }
 

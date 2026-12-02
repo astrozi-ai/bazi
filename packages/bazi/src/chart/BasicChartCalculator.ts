@@ -3,13 +3,14 @@
  * 整合四柱、十神、大运、纳音等模块的主计算器
  */
 
-import { assertGregorianChartInput, buildChartTimeContext, toSolarDate } from "./chartTimeContext";
-import { CHART_ALGORITHM_VERSION, DEFAULT_CHART_OPTIONS } from "./constants";
-import { FourPillarsCalculator } from "./FourPillarsCalculator";
-import { validateChartCalculationInput } from "./inputValidation";
-import { MajorPeriodCalculator } from "./MajorPeriodCalculator";
-import { NaYinCalculator } from "./NaYinCalculator";
-import { TenGodCalculator } from "./TenGodCalculator";
+import { assertGregorianChartInput, buildChartTimeContext, toSolarDate } from "./chartTimeContext.ts";
+import { BirthInputError } from "@iching/core/time";
+import { CHART_ALGORITHM_VERSION, DEFAULT_CHART_OPTIONS } from "./constants.ts";
+import { FourPillarsCalculator } from "./FourPillarsCalculator.ts";
+import { validateChartCalculationInput } from "./inputValidation.ts";
+import { MajorPeriodCalculator } from "./MajorPeriodCalculator.ts";
+import { NaYinCalculator } from "./NaYinCalculator.ts";
+import { TenGodCalculator } from "./TenGodCalculator.ts";
 import {
 	type BasicChartResult,
 	ChartCalculationError,
@@ -19,7 +20,7 @@ import {
 	type MajorPeriodCalculation,
 	type NaYinInfo,
 	type PerformanceMetrics,
-} from "./types";
+} from "./types.ts";
 
 type ResolvedChartCalculationOptions = Required<Omit<ChartCalculationOptions, "asOfContext">> &
 	Pick<ChartCalculationOptions, "asOfContext">;
@@ -94,12 +95,16 @@ export class BasicChartCalculator {
 				tenGodAnalysis,
 				majorPeriods,
 				qiyunDetail,
+				birthInstant: timeContext.birthInstant,
+				trueSolarTime: timeContext.trueSolarTime,
 				solarDate: toSolarDate(timeContext),
 				calculationTime: metrics.totalTime,
 				algorithm: CHART_ALGORITHM_VERSION,
 				options: finalOptions,
 			};
 		} catch (error) {
+			// 时区换算和经度的具名错误（时区不支持、钟点不存在或重复、负夏令时、经度）原样交给宿主。
+			if (error instanceof BirthInputError) throw error;
 			throw new ChartCalculationError(
 				`基础排盘计算失败: ${error instanceof Error ? error.message : "未知错误"}`,
 				"BASIC_CHART_CALCULATION_ERROR",
@@ -120,72 +125,6 @@ export class BasicChartCalculator {
 		};
 	}
 
-	getChartSummary(result: BasicChartResult): {
-		dayMaster: string;
-		dayMasterElement: string;
-		season: string;
-		strongestTenGod: string;
-		currentMajorPeriod?: string | undefined;
-		description: string;
-	} {
-		const dayMaster = result.fourPillars.dayMaster;
-		const dayMasterElement = result.fourPillars.day.element || "未知";
-		const season = result.fourPillars.season;
-		const strongestTenGod = result.tenGodAnalysis.summary.strongest;
-		const currentMajorPeriod = result.majorPeriods?.currentPeriod
-			? `${result.majorPeriods.currentPeriod.stem}${result.majorPeriods.currentPeriod.branch}(${result.majorPeriods.currentPeriod.startAge}-${result.majorPeriods.currentPeriod.endAge}岁)`
-			: undefined;
-
-		return {
-			dayMaster,
-			dayMasterElement,
-			season,
-			strongestTenGod,
-			currentMajorPeriod,
-			description:
-				`${dayMaster}日主，五行属${dayMasterElement}，生于${season}，` +
-				`十神以${strongestTenGod}为主${currentMajorPeriod ? `，现行${currentMajorPeriod}大运` : ""}。`,
-		};
-	}
-
-	checkSpecialPatterns(result: BasicChartResult): {
-		patterns: Array<{
-			name: string;
-			type: "favorable" | "unfavorable" | "neutral";
-			description: string;
-			strength: number;
-		}>;
-		hasSpecialPattern: boolean;
-	} {
-		const patterns = result.tenGodAnalysis.patterns.map((pattern) => ({
-			name: pattern.name,
-			type: pattern.type,
-			description: pattern.description,
-			strength: pattern.strength,
-		}));
-
-		patterns.push(...this.checkFourPillarsSpecialCombinations(result.fourPillars));
-
-		return {
-			patterns,
-			hasSpecialPattern: patterns.length > 0,
-		};
-	}
-
-	getPerformanceMetrics(): {
-		description: string;
-		recommendations: string[];
-	} {
-		return {
-			description: "基础排盘模块性能良好，支持高并发计算。",
-			recommendations: [
-				"大批量计算时可考虑启用缓存",
-				"不需要的模块可以通过选项关闭以提升性能",
-				"复杂分析建议分步进行",
-			],
-		};
-	}
-
 	private async calculateTenGodAnalysis(
 		fourPillars: BasicChartResult["fourPillars"],
 		metrics: PerformanceMetrics,
@@ -203,8 +142,6 @@ export class BasicChartCalculator {
 			dayMaster,
 			relationships: [],
 			summary: {
-				strongest: "比肩",
-				weakest: "比肩",
 				visible: [],
 				hidden: [],
 				count: {
@@ -219,9 +156,7 @@ export class BasicChartCalculator {
 					偏印: 0,
 					正印: 0,
 				},
-				distribution: "十神计算未启用",
 			},
-			patterns: [],
 		};
 	}
 
@@ -267,43 +202,5 @@ export class BasicChartCalculator {
 			endYear: majorPeriods.startDate?.year,
 			endMonth: majorPeriods.startDate?.month,
 		};
-	}
-
-	private checkFourPillarsSpecialCombinations(fourPillars: BasicChartResult["fourPillars"]): Array<{
-		name: string;
-		type: "favorable" | "unfavorable" | "neutral";
-		description: string;
-		strength: number;
-	}> {
-		const stems = [
-			fourPillars.year.stem,
-			fourPillars.month.stem,
-			fourPillars.day.stem,
-			fourPillars.hour.stem,
-		];
-		const allYang = stems.every((stem) => ["甲", "丙", "戊", "庚", "壬"].includes(stem));
-		const allYin = stems.every((stem) => ["乙", "丁", "己", "辛", "癸"].includes(stem));
-
-		if (allYang) {
-			return [
-				{
-					name: "纯阳格",
-					type: "neutral",
-					description: "四柱天干全阳，性格阳刚，但需要阴柔调和。",
-					strength: 70,
-				},
-			];
-		}
-		if (allYin) {
-			return [
-				{
-					name: "纯阴格",
-					type: "neutral",
-					description: "四柱天干全阴，性格阴柔，但需要阳刚补充。",
-					strength: 70,
-				},
-			];
-		}
-		return [];
 	}
 }

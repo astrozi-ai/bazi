@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "package": "@iching/bazi",
+  "version": "0.5.0",
+  "source": {
+    "repository": "fortune-algo",
+    "commit": "82314b9afcf7bc7dfdaa97c55e70437811a8a4a4",
+    "path": "open/bazi",
+    "dirty": false
+  },
+  "tree": {
+    "algorithm": "sha256",
+    "digest": "36e340111ba0f68eeb41d729e08cad51cb7390af0055a6efd69ef08e3a93972a"
+  }
+}

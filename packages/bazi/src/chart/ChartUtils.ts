@@ -1,8 +1,8 @@
-import { BasicChartCalculator } from "./BasicChartCalculator";
-import { FourPillarsCalculator } from "./FourPillarsCalculator";
-import { MajorPeriodCalculator } from "./MajorPeriodCalculator";
-import { NaYinCalculator } from "./NaYinCalculator";
-import { TenGodCalculator } from "./TenGodCalculator";
+import { BasicChartCalculator } from "./BasicChartCalculator.ts";
+import { FourPillarsCalculator } from "./FourPillarsCalculator.ts";
+import { MajorPeriodCalculator } from "./MajorPeriodCalculator.ts";
+import { NaYinCalculator } from "./NaYinCalculator.ts";
+import { TenGodCalculator } from "./TenGodCalculator.ts";
 import type {
   BasicChartResult,
   ChartCalculationInput,
@@ -10,7 +10,7 @@ import type {
   MajorPeriodCalculation,
   NaYinInfo,
   TenGodAnalysis,
-} from "./types";
+} from "./types.ts";
 
 export const ChartUtils = {
   createBasicCalculator(): BasicChartCalculator {
@@ -70,15 +70,5 @@ export const ChartUtils = {
       naYin,
       calculationTime: performance.now() - startTime,
     };
-  },
-
-  getChartSummary(result: BasicChartResult) {
-    const calculator = new BasicChartCalculator();
-    return calculator.getChartSummary(result);
-  },
-
-  checkSpecialPatterns(result: BasicChartResult) {
-    const calculator = new BasicChartCalculator();
-    return calculator.checkSpecialPatterns(result);
   },
 } as const;

@@ -7,13 +7,19 @@
  *
  * 只给分类，不给象意：桃花/驿马/华盖的断语是 L5 的查表资源，不进这张表。
  */
-import { BRANCHES } from "../chart/constants";
-import type { BranchName } from "../core-types";
-import { tableSourceRef, type TableSourceRef } from "./source-ref";
+import { BRANCHES, type BranchName, tableSourceRef, type TableSourceRef } from "@iching/core";
+
+
+
 
 export const BRANCH_CLASS_SOURCE: TableSourceRef = tableSourceRef(
   "第五章一",
   "十二支分三组：四正子午卯酉、四马寅申巳亥、四库辰戌丑未。",
+  {
+    kind: "no_upstream",
+    reason:
+      "抽取进本仓的 chart/ 闭包里没有这张表；AstroZi 的 branchAttributes 在 shensha 子路径下，未随 chart 抽取，且它输出的是神煞标签而不是三分类。",
+  },
 );
 
 export const BRANCH_CLASSES = ["四正", "四马", "四库"] as const;

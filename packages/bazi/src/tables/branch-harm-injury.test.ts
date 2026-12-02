@@ -1,6 +1,7 @@
+import { type BranchName } from "@iching/core";
 import {describe,expect,test} from "bun:test";
-import {getBranchHarmInjuries,BRANCH_HARM_INJURY_SOURCE} from "./branch-harm-injury";
-import type {BranchName} from "../core-types";
+import {getBranchHarmInjuries,BRANCH_HARM_INJURY_SOURCE} from "./branch-harm-injury.ts";
+
 
 // 38/40/46/57, frozen before implementation. Selection never ranks strength.
 describe("directional harm injury table",()=>{

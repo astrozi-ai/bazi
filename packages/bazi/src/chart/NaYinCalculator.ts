@@ -3,15 +3,16 @@
  * 负责计算四柱纳音五行及其特性分析
  */
 
-import type { ElementName } from "../core-types";
-import { NAYIN_ELEMENTS, NAYIN_TABLE } from "./constants";
+import { type ElementName } from "@iching/core";
+
+import { NAYIN_ELEMENTS, NAYIN_TABLE } from "./constants.ts";
 import {
   ChartCalculationError,
   type FourPillars,
   type INaYinCalculator,
   type NaYinCompatibility,
   type NaYinInfo,
-} from "./types";
+} from "./types.ts";
 
 export class NaYinCalculator implements INaYinCalculator {
   /**
@@ -208,67 +209,6 @@ export class NaYinCalculator implements INaYinCalculator {
     }
 
     return analysis;
-  }
-
-  /**
-   * 分析纳音强弱
-   */
-  analyzeNaYinStrength(
-    naYin: string,
-    season: string
-  ): {
-    strength: number;
-    level: "旺" | "相" | "休" | "囚" | "死";
-    description: string;
-  } {
-    const element = NAYIN_ELEMENTS[naYin] ?? "木";
-    const strengthMap = this.getSeasonalStrengthMap();
-
-    const seasonalStrength = strengthMap[season]?.[element] ?? 50;
-
-    let level: "旺" | "相" | "休" | "囚" | "死";
-    if (seasonalStrength >= 80) level = "旺";
-    else if (seasonalStrength >= 60) level = "相";
-    else if (seasonalStrength >= 40) level = "休";
-    else if (seasonalStrength >= 20) level = "囚";
-    else level = "死";
-
-    const description = this.generateStrengthDescription(naYin, level, seasonalStrength);
-
-    return {
-      strength: seasonalStrength,
-      level,
-      description,
-    };
-  }
-
-  /**
-   * 获取季节强弱映射表
-   */
-  private getSeasonalStrengthMap(): Record<string, Record<ElementName, number>> {
-    return {
-      春: { 木: 100, 火: 70, 土: 30, 金: 20, 水: 50 },
-      夏: { 木: 50, 火: 100, 土: 70, 金: 30, 水: 20 },
-      秋: { 木: 20, 火: 30, 土: 50, 金: 100, 水: 70 },
-      冬: { 木: 30, 火: 20, 土: 30, 金: 50, 水: 100 },
-      土月: { 木: 30, 火: 50, 土: 100, 金: 70, 水: 30 },
-    };
-  }
-
-  /**
-   * 生成强度描述
-   */
-  private generateStrengthDescription(naYin: string, level: string, strength: number): string {
-    return (
-      `${naYin}在当前季节处于${level}地，强度为${strength}分，` +
-      `${
-        strength >= 70
-          ? "力量充足，有利发展"
-          : strength >= 40
-            ? "力量一般，需要支持"
-            : "力量较弱，需要扶持"
-      }。`
-    );
   }
 
   /**

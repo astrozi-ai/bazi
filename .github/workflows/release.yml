@@ -1,0 +1,37 @@
+name: release
+# Publishes one exported package to npm with provenance. Versions come from the source
+# repository's release record via source.json; this workflow never bumps them.
+# Trusted publishing: npm exchanges this job's OIDC token, so no NPM_TOKEN secret exists.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Directory under packages/ to publish
+        required: true
+        type: choice
+        options:
+          - bazi
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Exported packages match their source.json
+        run: bun scripts/check-source.ts
+      - name: Build
+        run: bun run build
+        working-directory: packages/${{ inputs.package }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        run: npm publish --provenance --access public
+        working-directory: packages/${{ inputs.package }}

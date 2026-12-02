@@ -1,13 +1,8 @@
-import type { SolarDay, SolarTime } from "tyme4ts";
-import type { BaziAsOfContext } from "../time-context";
-import type {
-	BranchName,
-	ElementName,
-	StemName,
-	TenGodSimplified,
-	TenGodType,
-} from "../core-types";
-import type { FourPillars, HiddenStem, TenGodAnalysis } from "./pattern-source-types";
+import type { BirthTimezone, BranchName, ElementName, ImplementedDayBoundaryRule, ImplementedTrueSolarTimePolicy, StemName } from "@iching/core";
+import type { BirthInstant, TrueSolarTime, WallClockTime } from "@iching/core/time";
+import type { BaziAsOfContext } from "../time-context.ts";
+import type { TenGodSimplified, TenGodType } from "../core-types.ts";
+import type { FourPillars, HiddenStem, TenGodAnalysis } from "./pattern-source-types.ts";
 
 /**
  * 基础排盘模块 - 类型定义
@@ -15,29 +10,6 @@ import type { FourPillars, HiddenStem, TenGodAnalysis } from "./pattern-source-t
  */
 
 // ===== 基础数据类型 =====
-
-// ===== Tyme4ts 库类型定义 =====
-// 用于增强 tyme4ts 库的类型安全性
-
-export interface HeavenlyStem {
-	getName(): StemName;
-}
-
-export interface EarthlyBranch {
-	getName(): BranchName;
-}
-
-export interface SixtyCycle {
-	getHeavenStem(): HeavenlyStem;
-	getEarthBranch(): EarthlyBranch;
-}
-
-export interface EightChar {
-	getYear(): SixtyCycle;
-	getMonth(): SixtyCycle;
-	getDay(): SixtyCycle;
-	getHour(): SixtyCycle;
-}
 
 // ===== 干支对类型 =====
 
@@ -53,11 +25,6 @@ export interface MajorPeriod {
 	naYin: string; // 大运纳音
 	hiddenStems: HiddenStem[]; // 大运藏干
 	tenGod: TenGodType; // 大运十神
-
-	// 运程分析
-	relationship: "favorable" | "unfavorable" | "neutral"; // 与日主关系
-	strength: number; // 运势强度 (0-100)
-	description: string; // 运程描述
 }
 
 // ===== 大运起法 =====
@@ -65,27 +32,27 @@ export interface MajorPeriod {
 export interface MajorPeriodCalculation {
 	direction: "forward" | "backward"; // 顺排逆排
 	startAge: number; // 起运年龄（整数年份）
-	startMonth?: number | undefined; // 起运月份
-	startDay?: number | undefined; // 起运天数
-	startAgeExact?: number | undefined; // 起运年龄（包含小数）
+	startMonth?: number; // 起运月份
+	startDay?: number; // 起运天数
+	startAgeExact?: number; // 起运年龄（包含小数）
 	startAgeDetail?: {
 		years: number;
 		months: number;
 		days: number;
 		hours: number;
 		minutes: number;
-	} | undefined;
+	};
 	startDate?: {
 		year: number;
 		month: number;
 		day: number;
 		hour: number;
 		minute: number;
-	} | undefined;
+	};
 	totalPeriods: number; // 总运数
 	periods: MajorPeriod[]; // 所有大运
-	currentPeriod?: MajorPeriod | undefined; // 当前大运
-	nextPeriod?: MajorPeriod | undefined; // 下一大运
+	currentPeriod?: MajorPeriod; // 当前大运
+	nextPeriod?: MajorPeriod; // 下一大运
 }
 
 export type {
@@ -93,10 +60,9 @@ export type {
 	HiddenStem,
 	StemBranchPair,
 	TenGodAnalysis,
-	TenGodPattern,
 	TenGodRelationship,
 	TenGodSummary,
-} from "./pattern-source-types";
+} from "./pattern-source-types.ts";
 
 // ===== 纳音系统 =====
 
@@ -121,46 +87,53 @@ export interface NaYinCompatibility {
 // ===== 排盘选项 =====
 
 export interface ChartCalculationOptions {
-	includeHiddenStems?: boolean | undefined; // 是否计算藏干
-	includeTenGods?: boolean | undefined; // 是否计算十神
-	includeMajorPeriods?: boolean | undefined; // 是否计算大运
-	includeNaYin?: boolean | undefined; // 是否计算纳音
-	majorPeriodCount?: number | undefined; // 大运数量 (默认8)
-	precision?: "standard" | "high" | undefined; // 计算精度
-	validateInput?: boolean | undefined; // 是否验证输入
-	useTraditional?: boolean | undefined; // 是否使用传统算法
-	enablePerformanceLogging?: boolean | undefined; // 是否输出性能日志
-	asOfContext?: BaziAsOfContext | undefined; // 显式时间上下文，用于当前大运/流年投影
+	includeHiddenStems?: boolean; // 是否计算藏干
+	includeTenGods?: boolean; // 是否计算十神
+	includeMajorPeriods?: boolean; // 是否计算大运
+	includeNaYin?: boolean; // 是否计算纳音
+	majorPeriodCount?: number; // 大运数量 (默认8)
+	precision?: "standard" | "high"; // 计算精度
+	validateInput?: boolean; // 是否验证输入
+	useTraditional?: boolean; // 是否使用传统算法
+	enablePerformanceLogging?: boolean; // 是否输出性能日志
+	asOfContext?: BaziAsOfContext; // 显式时间上下文，用于当前大运/流年投影
 }
 
+/**
+ * The three readings of one birth: the clock as entered, Beijing time of the real moment
+ * (year, month and 起运 against the solar terms), and the birthplace's standard time (day and
+ * hour, the clock with daylight saving taken off).
+ */
 export interface ChartTimeContext {
-	solarDay: SolarDay;
-	solarTime: SolarTime;
-	asOfContext?: BaziAsOfContext | undefined;
+	clockTime: WallClockTime;
+	beijingTime: WallClockTime;
+	standardTime: WallClockTime;
+	/** 日柱、时柱读的钟面：`none` 档是出生地标准时间，真太阳时两档是太阳钟面。 */
+	dayHourTime: WallClockTime;
+	birthInstant: BirthInstant;
+	/** 真太阳时换算；`none` 档为 null。 */
+	trueSolarTime: TrueSolarTime | null;
+	asOfContext?: BaziAsOfContext;
 }
 
 // ===== 排盘输入 =====
 
-export interface ChartCalculationInput {
+export type ChartCalculationInput = BirthTimezone & {
 	year: number; // 公历年
 	month: number; // 公历月
 	day: number; // 公历日
 	hour: number; // 小时 (0-23)
-	minute?: number | undefined; // 分钟 (0-59)
-	second?: number | undefined; // 秒钟 (0-59)
+	minute?: number; // 分钟 (0-59)
+	second?: number; // 秒钟 (0-59)
 	gender: "male" | "female"; // 性别
-	timezone?: string | undefined; // 时区
-	location?: {
-		// 出生地
-		longitude: number;
-		latitude: number;
-		name?: string | undefined;
-	} | undefined;
+	dayBoundaryRule: ImplementedDayBoundaryRule; // 子初换日与否
+	trueSolarTimePolicy: ImplementedTrueSolarTimePolicy; // 日柱、时柱用标准时间还是真太阳时
+	longitude?: number; // 出生地经度，东经为正；只有真太阳时两档收
 	options?: {
 		// 计算选项
-		majorPeriodCount?: number | undefined;
-	} | undefined;
-}
+		majorPeriodCount?: number;
+	};
+};
 
 // ===== 排盘结果 =====
 
@@ -170,22 +143,27 @@ export interface BasicChartResult {
 
 	// 核心排盘结果
 	fourPillars: FourPillars;
-	naYin?: NaYinInfo | undefined;
+	naYin?: NaYinInfo;
 	tenGodAnalysis: TenGodAnalysis;
-	majorPeriods?: MajorPeriodCalculation | undefined;
+	majorPeriods?: MajorPeriodCalculation;
 
 	// 起运详细信息（兼容旧版字段）
 	qiyunDetail?: {
 		years: number;
 		months: number;
-		days?: number | undefined;
-		hours?: number | undefined;
-		minutes?: number | undefined;
-		endYear?: number | undefined;
-		endMonth?: number | undefined;
-	} | undefined;
+		days?: number;
+		hours?: number;
+		minutes?: number;
+		endYear?: number;
+		endMonth?: number;
+	};
 
-	// 时间信息：排盘实际所用的公历时刻
+	// 出生时刻的三种读法与扣掉的夏令时
+	birthInstant: BirthInstant;
+	// 真太阳时换算；`none` 档为 null
+	trueSolarTime: TrueSolarTime | null;
+
+	// 时间信息：输入的公历钟点
 	solarDate: {
 		year: number;
 		month: number;
@@ -269,7 +247,7 @@ export class ChartCalculationError extends Error {
 export interface ValidationResult {
 	isValid: boolean;
 	errors: string[];
-	warnings?: string[] | undefined;
+	warnings?: string[];
 }
 
 // ===== 性能指标 =====
@@ -280,7 +258,7 @@ export interface PerformanceMetrics {
 	majorPeriodsTime: number;
 	naYinTime: number;
 	totalTime: number;
-	memoryUsage?: number | undefined;
+	memoryUsage?: number;
 }
 
 // ===== 错误类型 =====

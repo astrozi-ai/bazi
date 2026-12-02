@@ -1,25 +1,7 @@
 {
   "name": "@iching/bazi",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.5.0",
   "description": "BaZi (Four Pillars of Destiny / 八字排盘) chart facts: four pillars, hidden stems, ten gods, 纳音, 长生, 旬空, relations (刑冲合害穿破), 神煞, luck periods and the 7 × 13 paipan view.",
-  "license": "MIT",
-  "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
-  },
-  "files": [
-    "src",
-    "README.md",
-    "LICENSE"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/astrozi-ai/bazi.git",
-    "directory": "packages/bazi"
-  },
-  "homepage": "https://github.com/astrozi-ai/bazi#readme",
-  "bugs": "https://github.com/astrozi-ai/bazi/issues",
   "keywords": [
     "bazi",
     "four-pillars",
@@ -30,15 +12,43 @@
     "排盘",
     "命理"
   ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./view": {
+      "types": "./dist/view/index.d.ts",
+      "import": "./dist/view/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/astrozi-ai/bazi.git",
+    "directory": "packages/bazi"
+  },
+  "homepage": "https://github.com/astrozi-ai/bazi#readme",
+  "bugs": "https://github.com/astrozi-ai/bazi/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "dependencies": {
-    "tyme4ts": "1.4.2",
-    "zod": "^3.25.76"
+    "@iching/core": "0.2.0"
   },
-  "scripts": {
-    "test": "bun test"
+  "peerDependencies": {
+    "zod": "^3.25.0 || ^4.0.0"
   }
 }
