@@ -5,7 +5,7 @@
  * 合并（地基方案阶段 2）。与两处来源的差异：
  * - 没有「推算大运」（projected）：大运就是引擎给的 12 步。
  * - 干支作用只有条目（类型、成员、五行、标签），不带解说、教学文字和摘要句；那是应用内容。
- * - 神煞只有名字，不做显示清洗；大运、流年两列神煞暂为空（#453）。
+ * - 神煞只有名字，不做显示清洗；大运、流年两列只列岁运神煞目录里的条目（#453）。
  *
  * 一份纯 JSON 的投影：主表（流年 / 大运 / 年 / 月 / 日 / 时 × 主星、天干、地支、藏干、星运、旺衰、纳音、神煞、起运）
  * 与每个可选年份的大运 / 流年 / 流月行。渲染端只读它，不调引擎。
@@ -122,7 +122,7 @@ export interface BaziPaipanYear {
   table: {
     liunian: BaziPaipanPillarColumn;
     dayun: BaziPaipanDayunRef;
-    /** 流年、大运两列的神煞；岁运神煞未建表（#453），暂为空数组。 */
+    /** 流年、大运两列的神煞（`tables.getLuckShenShaHits`，#453）。 */
     shenSha: { liunian: string[]; dayun: string[] };
   };
   liuyue: BaziPaipanLiuyue[];

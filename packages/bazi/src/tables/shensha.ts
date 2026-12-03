@@ -39,6 +39,9 @@ export interface ShenShaChart {
   readonly gender?: "male" | "female";
 }
 
+/** 查法推出的目标：天干或地支。 */
+export type ShenShaTarget = StemName | BranchName;
+
 export type ShenShaStatus = "sourced" | "contested" | "unresolved";
 /** 神煞落在该柱的天干、地支，还是整柱干支（如魁罡、十恶大败、天赦这类日柱）。 */
 export type ShenShaComponent = "stem" | "branch" | "pillar";
@@ -56,6 +59,12 @@ export interface ShenShaMethod {
   readonly on: ShenShaComponent | ((chart: ShenShaChart, pos: ShenShaPillar) => ShenShaComponent);
   /** 该柱是否带此神煞。 */
   readonly hitAt: (chart: ShenShaChart, pos: ShenShaPillar) => boolean;
+  /**
+   * 按起查柱推出目标干支的查法：`hitAt` 就是看该柱天干或地支在不在其中。
+   * 岁运神煞（`./shensha-luck.ts`，#453）拿它对大运、流年的干支，不另抄一份表。
+   * 只看日柱整柱、要三干齐见的查法没有它。
+   */
+  readonly targets?: (chart: ShenShaChart) => readonly ShenShaTarget[];
 }
 
 export interface ShenShaEntry {
@@ -111,22 +120,32 @@ function groupOf(branch: BranchName): BranchGroup {
   return group;
 }
 
+type Targeted = Required<Pick<ShenShaMethod, "hitAt" | "targets">>;
+
+/** 按目标干支查：目标由起查柱推出，某柱天干或地支在其中即命中。 */
+function toTargets(targets: (chart: ShenShaChart) => readonly ShenShaTarget[]): Targeted {
+  return {
+    targets,
+    hitAt: (chart, pos) => {
+      const found = targets(chart);
+      return found.includes(chart[pos].stem) || found.includes(chart[pos].branch);
+    },
+  };
+}
+
 /** 以 `by` 柱天干查：命中的地支落在哪柱。 */
-function byStem(by: ShenShaPillar, lookup: (stem: StemName) => readonly BranchName[]): ShenShaMethod["hitAt"] {
-  return (chart, pos) => lookup(chart[by].stem).includes(chart[pos].branch);
+function byStem(by: ShenShaPillar, lookup: (stem: StemName) => readonly BranchName[]): Targeted {
+  return toTargets((chart) => lookup(chart[by].stem));
 }
 
 /** 以 `by` 柱地支所属三合局查。 */
-function bySanhe(by: ShenShaPillar, table: Readonly<Record<BranchGroup, BranchName>>): ShenShaMethod["hitAt"] {
-  return (chart, pos) => table[groupOf(chart[by].branch)] === chart[pos].branch;
+function bySanhe(by: ShenShaPillar, table: Readonly<Record<BranchGroup, BranchName>>): Targeted {
+  return toTargets((chart) => [table[groupOf(chart[by].branch)]]);
 }
 
 /** 以月支查，目标是天干或地支。 */
-function byMonth(table: (month: BranchName) => readonly string[]): ShenShaMethod["hitAt"] {
-  return (chart, pos) => {
-    const targets = table(chart.M.branch);
-    return targets.includes(chart[pos].stem) || targets.includes(chart[pos].branch);
-  };
+function byMonth(table: (month: BranchName) => readonly ShenShaTarget[]): Targeted {
+  return toTargets((chart) => table(chart.M.branch));
 }
 
 /** 只看日柱干支是否在列。 */
@@ -149,22 +168,22 @@ function sanheYD(idPrefix: string, ref: Pick<ShenShaMethod, "sourceRef" | "sourc
   return (["Y", "D"] as const).map((by) => {
     const basis = by === "Y" ? "以年支起查" : "以日支起查";
     const sourceRef = { ...ref.sourceRef, note: `${ref.sourceRef.note}${basis}按 author_guidance: AstroZi, 2026-12-01（#442 裁定一）。` };
-    return { id: `${idPrefix}:${by}`, by, on: "branch" as const, quote, sourceFile: ref.sourceFile, sourceRef, hitAt: bySanhe(by, table) };
+    return { id: `${idPrefix}:${by}`, by, on: "branch" as const, quote, sourceFile: ref.sourceFile, sourceRef, ...bySanhe(by, table) };
   });
 }
 
 /** 以年柱、日柱分别起查（干或支），日柱起查按作者 2026-12-01 补充裁定。 */
-function yearAndDay(kind: "stem" | "branch", quote: readonly string[], ref: Pick<ShenShaMethod, "sourceRef" | "sourceFile">, hitAt: (by: "Y" | "D") => ShenShaMethod["hitAt"]): ShenShaMethod[] {
+function yearAndDay(kind: "stem" | "branch", quote: readonly string[], ref: Pick<ShenShaMethod, "sourceRef" | "sourceFile">, lookup: (by: "Y" | "D") => Targeted): ShenShaMethod[] {
   return (["Y", "D"] as const).map((by) => {
     const basis = by === "Y" ? "以年柱起查" : "以日柱起查";
     const sourceRef = { ...ref.sourceRef, note: `${ref.sourceRef.note}${basis}按 author_guidance: AstroZi, 2026-12-01（#442 补充裁定）。` };
-    return { id: `${by === "Y" ? "year" : "day"}-${kind}`, by, on: "branch" as const, quote, sourceFile: ref.sourceFile, sourceRef, hitAt: hitAt(by) };
+    return { id: `${by === "Y" ? "year" : "day"}-${kind}`, by, on: "branch" as const, quote, sourceFile: ref.sourceFile, sourceRef, ...lookup(by) };
   });
 }
 
 /** 两支互见：`by` 柱是其一，另一支落在哪柱。 */
-function pairOf(by: ShenShaPillar, a: BranchName, b: BranchName): ShenShaMethod["hitAt"] {
-  return (chart, pos) => (chart[by].branch === a && chart[pos].branch === b) || (chart[by].branch === b && chart[pos].branch === a);
+function pairOf(by: ShenShaPillar, a: BranchName, b: BranchName): Targeted {
+  return toTargets((chart) => (chart[by].branch === a ? [b] : chart[by].branch === b ? [a] : []));
 }
 
 // ---------------------------------------------------------------- 条目
@@ -220,7 +239,7 @@ const FANG: Readonly<Record<BranchName, readonly [BranchName, BranchName]>> = {
 const YUEDE: Readonly<Record<BranchGroup, StemName>> = { 寅午戌: "丙", 申子辰: "壬", 亥卯未: "甲", 巳酉丑: "庚" };
 const YUEDE_HE: Readonly<Record<BranchGroup, StemName>> = { 寅午戌: "辛", 申子辰: "丁", 亥卯未: "己", 巳酉丑: "乙" };
 /** 天德：卯月坤、子月巽按申、巳落支；未戌丑三月按「辰未戌丑四月，天德亦同属焉」取月德。 */
-const TIANDE: Readonly<Record<BranchName, string>> = {
+const TIANDE: Readonly<Record<BranchName, ShenShaTarget>> = {
   寅: "丁", 卯: "申", 辰: "壬", 巳: "辛", 午: "亥", 未: "甲", 申: "癸", 酉: "寅", 戌: "丙", 亥: "乙", 子: "巳", 丑: "庚",
 };
 const DE: Readonly<Record<BranchGroup, readonly StemName[]>> = { 寅午戌: ["丙", "丁"], 申子辰: ["壬", "癸", "戊", "己"], 巳酉丑: ["庚", "辛"], 亥卯未: ["甲", "乙"] };
@@ -235,23 +254,25 @@ const TIANDE_ON = (chart: ShenShaChart): ShenShaComponent => (STEM_NAMES.include
 
 const SMTH_DE = smth("juan06/056-论印绶.txt", "卷六·论印绶（引《渊源论》）", "逐月列出天德、月德：子月天德巽、月德壬，亥月天德乙、月德甲，卯月天德坤、月德甲，寅月天德丁、月德丙，午月天德亥（又作乾）、月德丙，巳月天德辛、月德庚，酉月天德寅、月德庚，申月天德癸、月德壬，辰月天德月德俱在壬。");
 
-const YUANCHEN: ShenShaMethod["hitAt"] = (chart, pos) => {
-  if (chart.gender === undefined) throw new Error("SHEN_SHA_NEEDS_GENDER: 元辰要分阳男阴女、阴男阳女");
+/** 阳男阴女（年支阳、男，或年支阴、女）为顺；缺性别报错。 */
+export function isForwardOf(chart: ShenShaChart, name: string): boolean {
+  if (chart.gender === undefined) throw new Error(`SHEN_SHA_NEEDS_GENDER: ${name}要分阳男阴女、阴男阳女`);
   const yangYear = BRANCH_ORDER.indexOf(chart.Y.branch) % 2 === 0;
-  const forward = yangYear === (chart.gender === "male");
-  return chart[pos].branch === shiftBranch(chart.Y.branch, forward ? 7 : 5);
-};
+  return yangYear === (chart.gender === "male");
+}
+
+const YUANCHEN = toTargets((chart) => [shiftBranch(chart.Y.branch, isForwardOf(chart, "元辰") ? 7 : 5)]);
 
 /** 神煞目录。 */
 export const SHEN_SHA_CATALOG: readonly ShenShaEntry[] = [
   { name: "禄神", status: "sourced", note: "按日干查四柱地支；《三命通会》卷三论十干禄同表。", methods: [
-    { id: "day-stem", by: "D", on: "branch", quote: ["甲禄寅、乙禄卯、丙戊禄巳、丁己禄午、庚禄申、辛禄酉、壬禄亥、癸禄子"], ...LU, hitAt: byStem("D", (stem) => [getLuPosition(stem)]) },
+    { id: "day-stem", by: "D", on: "branch", quote: ["甲禄寅、乙禄卯、丙戊禄巳、丁己禄午、庚禄申、辛禄酉、壬禄亥、癸禄子"], ...LU, ...byStem("D", (stem) => [getLuPosition(stem)]) },
   ] },
   { name: "羊刃", status: "sourced", note: "按日干查四柱地支；阴干不立羊刃（《三命通会》卷三论羊刃也引子平「五阴干无刃」）。", methods: [
-    { id: "day-stem", by: "D", on: "branch", quote: ["甲刃在卯、丙戊刃在午、庚刃在酉、壬刃在子"], ...YANG_REN, hitAt: byStem("D", (stem) => { const b = getYangRenPosition(stem); return b === null ? [] : [b]; }) },
+    { id: "day-stem", by: "D", on: "branch", quote: ["甲刃在卯、丙戊刃在午、庚刃在酉、壬刃在子"], ...YANG_REN, ...byStem("D", (stem) => { const b = getYangRenPosition(stem); return b === null ? [] : [b]; }) },
   ] },
   { name: "阴刃", status: "sourced", note: "按日干查四柱地支，只对阴干。注意：《三命通会》卷三论羊刃以「禄前一辰」立阴干刃（乙辰、丁未、辛戌、癸丑），与作者裁定的帝旺逆行不同；按作者裁定。", methods: [
-    { id: "day-stem", by: "D", on: "branch", quote: ["乙: \"寅\""], ...YIN_REN, hitAt: byStem("D", (stem) => { const b = getYinRenPosition(stem); return b === null ? [] : [b]; }) },
+    { id: "day-stem", by: "D", on: "branch", quote: ["乙: \"寅\""], ...YIN_REN, ...byStem("D", (stem) => { const b = getYinRenPosition(stem); return b === null ? [] : [b]; }) },
   ] },
   { name: "天乙贵人", status: "sourced", note: `${YD2_RULED}昼夜阴阳贵之分原文自称「臆说」并存，本表不分昼夜。`, methods: yearAndDay("stem", ["所以牛羊为贵", "所以鼠猴为贵", "寄火贵于酉亥，寄水贵于卯巳", "故以马虎为贵"], smth("juan03/005-论天乙贵人.txt", "卷三·论天乙贵人", "甲戊庚贵在丑未，乙己在子申，丙丁在酉亥，壬癸在卯巳，辛在寅午；文中按「甲人」「甲戊庚人」起查。"), (by) => byStem(by, (stem) => TIANYI[stem])) },
   { name: "金舆", status: "sourced", note: YD2_RULED, methods: yearAndDay("stem", ["金舆常居禄前二辰，如甲子人禄在寅，辰为金舆"], smth("juan03/002-论金舆.txt", "卷三·论金舆", "金舆在禄前二辰，例「甲子人禄在寅，辰为金舆」。"), (by) => byStem(by, (stem) => [shiftBranch(getLuPosition(stem), 2)])) },
@@ -272,34 +293,34 @@ export const SHEN_SHA_CATALOG: readonly ShenShaEntry[] = [
   { name: "劫煞", status: "sourced", note: `${BASIS_UNSTATED}${YD_RULED}`, methods: sanheYD("sanhe", smth("juan03/012-论劫煞亡神.txt", "卷三·论劫煞亡神", "劫在五行绝处：申子辰以巳，寅午戌以亥，巳酉丑以寅，亥卯未以申为劫煞。"), ["申子辰以巳为劫煞", "寅午戌以亥为劫煞", "巳酉丑以寅为劫煞", "亥卯未以申为劫煞"], JIESHA) },
   { name: "亡神", status: "sourced", note: `${BASIS_UNSTATED}${YD_RULED}`, methods: sanheYD("sanhe", smth("juan03/012-论劫煞亡神.txt", "卷三·论劫煞亡神", "亡在五行临官：申子辰以亥，寅午戌以巳，巳酉丑以申，亥卯未以寅为亡神。"), ["申子辰以亥为亡神", "寅午戌以巳为亡神", "巳酉丑以申为亡神", "亥卯未以寅为亡神"], WANGSHEN) },
   { name: "灾煞", status: "sourced", note: `${BASIS_UNSTATED}${YEAR_RULED}`, methods: [
-    { id: "sanhe:Y", by: "Y", on: "branch", quote: ["申子辰将星在子，午却去冲子", "寅午戌在午，子却去冲", "巳酉丑在酉，卯却去冲", "亥卯未在卯，酉却去冲"], ...smth("juan03/017-论灾煞.txt", "卷三·论灾煞", "冲破将星谓之灾煞：申子辰在午，寅午戌在子，巳酉丑在卯，亥卯未在酉；只以年支起查按 author_guidance: AstroZi, 2026-12-01（#442 裁定一）。"), hitAt: bySanhe("Y", ZAISHA) },
+    { id: "sanhe:Y", by: "Y", on: "branch", quote: ["申子辰将星在子，午却去冲子", "寅午戌在午，子却去冲", "巳酉丑在酉，卯却去冲", "亥卯未在卯，酉却去冲"], ...smth("juan03/017-论灾煞.txt", "卷三·论灾煞", "冲破将星谓之灾煞：申子辰在午，寅午戌在子，巳酉丑在卯，亥卯未在酉；只以年支起查按 author_guidance: AstroZi, 2026-12-01（#442 裁定一）。"), ...bySanhe("Y", ZAISHA) },
   ] },
   { name: "孤辰", status: "sourced", note: `${YEAR_RULED}原文明列亥子丑、寅卯辰两方，余两方「皆依此推」。`, methods: [
-    { id: "year-branch", by: "Y", on: "branch", quote: ["如亥子丑逐方三位，进前一辰见寅为孤", "如寅卯辰人，巳为孤", "其余三方皆依此推"], ...smth("juan03/020-论孤辰寡宿.txt", "卷三·论孤辰寡宿", "按年支所在方，进前一辰为孤辰：亥子丑寅，寅卯辰巳，巳午未申，申酉戌亥。"), hitAt: (chart, pos) => FANG[chart.Y.branch][0] === chart[pos].branch },
+    { id: "year-branch", by: "Y", on: "branch", quote: ["如亥子丑逐方三位，进前一辰见寅为孤", "如寅卯辰人，巳为孤", "其余三方皆依此推"], ...smth("juan03/020-论孤辰寡宿.txt", "卷三·论孤辰寡宿", "按年支所在方，进前一辰为孤辰：亥子丑寅，寅卯辰巳，巳午未申，申酉戌亥。"), ...toTargets((chart) => [FANG[chart.Y.branch][0]]) },
   ] },
   { name: "寡宿", status: "sourced", note: `${YEAR_RULED}原文明列亥子丑、寅卯辰两方，余两方「皆依此推」。`, methods: [
-    { id: "year-branch", by: "Y", on: "branch", quote: ["退后一辰见戌为寡", "丑为寡", "其余三方皆依此推"], ...smth("juan03/020-论孤辰寡宿.txt", "卷三·论孤辰寡宿", "按年支所在方，退后一辰为寡宿：亥子丑戌，寅卯辰丑，巳午未辰，申酉戌未。"), hitAt: (chart, pos) => FANG[chart.Y.branch][1] === chart[pos].branch },
+    { id: "year-branch", by: "Y", on: "branch", quote: ["退后一辰见戌为寡", "丑为寡", "其余三方皆依此推"], ...smth("juan03/020-论孤辰寡宿.txt", "卷三·论孤辰寡宿", "按年支所在方，退后一辰为寡宿：亥子丑戌，寅卯辰丑，巳午未辰，申酉戌未。"), ...toTargets((chart) => [FANG[chart.Y.branch][1]]) },
   ] },
   { name: "元辰", status: "sourced", note: `${YEAR_RULED}需性别：阳男阴女在冲前一位，阴男阳女在冲后一位。`, methods: [
-    { id: "year-branch", by: "Y", on: "branch", quote: ["是以阳男阴女，在冲前一位支辰；阴男阳女，在冲后一位支辰", "假如甲子生男，与甲午对冲，即乙未为正"], ...smth("juan03/015-论元辰.txt", "卷三·论元辰", "阳男阴女取年支冲支前一位，阴男阳女取冲支后一位。"), hitAt: YUANCHEN },
+    { id: "year-branch", by: "Y", on: "branch", quote: ["是以阳男阴女，在冲前一位支辰；阴男阳女，在冲后一位支辰", "假如甲子生男，与甲午对冲，即乙未为正"], ...smth("juan03/015-论元辰.txt", "卷三·论元辰", "阳男阴女取年支冲支前一位，阴男阳女取冲支后一位。"), ...YUANCHEN },
   ] },
   { name: "天罗", status: "sourced", note: `${YD2_RULED}原文另有「火命人有天罗」的纳音口径，未建。`, methods: yearAndDay("branch", ["戌亥为天罗", "戌人得亥，亥人得戌，皆曰猪犬侵凌"], smth("juan03/021-论天罗地网.txt", "卷三·论天罗地网", "戌人得亥、亥人得戌为天罗。"), (by) => pairOf(by, "戌", "亥")) },
   { name: "地网", status: "sourced", note: `${YD2_RULED}原文另有「水、土命人有地网」的纳音口径，未建。`, methods: yearAndDay("branch", ["辰巳为地网", "辰人得巳，巳人得辰，皆曰龙蛇混杂"], smth("juan03/021-论天罗地网.txt", "卷三·论天罗地网", "辰人得巳、巳人得辰为地网。"), (by) => pairOf(by, "辰", "巳")) },
   { name: "月德贵人", status: "sourced", note: "以月支三合局查天干：寅午戌月丙，申子辰月壬，亥卯未月甲，巳酉丑月庚。卷三原文「故壬甲丙癸谓之月德」的「癸」与同段「壬入垣于庚」和卷六逐月表不合，按庚。", methods: [
-    { id: "month", by: "M", on: "stem", quote: ["子天德在巽，月德在壬，亥天德在乙，月德在甲", "天德在坤，月德在甲，寅月偏印，天德在丁，月德在丙", "天德在亥，月德在丙，巳月偏印，天德在辛，月德在庚", "天德在寅，月德在庚，申月偏印，天德在癸，月德在壬", "天德月德俱在壬，印绶在辰"], ...SMTH_DE, hitAt: byMonth((m) => [YUEDE[groupOf(m)]]) },
+    { id: "month", by: "M", on: "stem", quote: ["子天德在巽，月德在壬，亥天德在乙，月德在甲", "天德在坤，月德在甲，寅月偏印，天德在丁，月德在丙", "天德在亥，月德在丙，巳月偏印，天德在辛，月德在庚", "天德在寅，月德在庚，申月偏印，天德在癸，月德在壬", "天德月德俱在壬，印绶在辰"], ...SMTH_DE, ...byMonth((m) => [YUEDE[groupOf(m)]]) },
   ] },
   { name: "月德合", status: "sourced", note: "月德干的五合：寅午戌月辛，申子辰月丁，亥卯未月己，巳酉丑月乙。", methods: [
-    { id: "month", by: "M", on: "stem", quote: ["正月丙与辛合，二月甲与己合，三月壬与丁合，四月庚与乙合"], ...smth("juan03/007-论天月德.txt", "卷三·论天月德（月德合）", "月德合如正月丙与辛合、二月甲与己合、三月壬与丁合、四月庚与乙合，余照此。"), hitAt: byMonth((m) => [YUEDE_HE[groupOf(m)]]) },
+    { id: "month", by: "M", on: "stem", quote: ["正月丙与辛合，二月甲与己合，三月壬与丁合，四月庚与乙合"], ...smth("juan03/007-论天月德.txt", "卷三·论天月德（月德合）", "月德合如正月丙与辛合、二月甲与己合、三月壬与丁合、四月庚与乙合，余照此。"), ...byMonth((m) => [YUEDE_HE[groupOf(m)]]) },
   ] },
   { name: "天德贵人", status: "sourced", note: `逐月表由卷三、卷六拼成。卯月「坤」、子月「巽」按卷三「寅申巳亥中有乾坤艮巽」取四孟派，落申、巳（${RULING}，#442 裁定二）；未、戌、丑三月按卷三「辰未戌丑四月，天德亦同属焉」取当月月德（甲、丙、庚），辰月有卷六例证。`, methods: [
-    { id: "month", by: "M", on: TIANDE_ON, quote: ["子天德在巽", "亥天德在乙", "卯月正印，天德在坤", "寅月偏印，天德在丁", "午月正印，天德在亥", "庚日生午月正印，天德在乾", "巳月偏印，天德在辛", "酉月正印，天德在寅", "申月偏印，天德在癸"], ...SMTH_DE, hitAt: byMonth((m) => [TIANDE[m]]) },
+    { id: "month", by: "M", on: TIANDE_ON, quote: ["子天德在巽", "亥天德在乙", "卯月正印，天德在坤", "寅月偏印，天德在丁", "午月正印，天德在亥", "庚日生午月正印，天德在乾", "巳月偏印，天德在辛", "酉月正印，天德在寅", "申月偏印，天德在癸"], ...SMTH_DE, ...byMonth((m) => [TIANDE[m]]) },
   ] },
   { name: "天德合", status: "contested", methods: [], note: "卷三论天月德只给前四月（正月丁与壬合、二月坤与巽合、三月壬与丁合、四月辛与丙合）「余照此」；卦位月份怎么合（如坤合巽）无法推成逐月表。等作者给全表。" },
   { name: "德秀（德）", status: "sourced", note: "以月支三合局查天干。", methods: [
-    { id: "month", by: "M", on: "stem", quote: ["故寅午戌月，丙丁为德，戊癸为秀。申子辰月，壬癸戊己为德，丙辛甲己为秀。巳酉丑月，庚辛为德，乙庚为秀。亥卯未月，甲乙为德，丁壬为秀"], ...smth("juan03/011-论德秀.txt", "卷三·论德秀", "寅午戌月丙丁为德，申子辰月壬癸戊己，巳酉丑月庚辛，亥卯未月甲乙。"), hitAt: byMonth((m) => DE[groupOf(m)]) },
+    { id: "month", by: "M", on: "stem", quote: ["故寅午戌月，丙丁为德，戊癸为秀。申子辰月，壬癸戊己为德，丙辛甲己为秀。巳酉丑月，庚辛为德，乙庚为秀。亥卯未月，甲乙为德，丁壬为秀"], ...smth("juan03/011-论德秀.txt", "卷三·论德秀", "寅午戌月丙丁为德，申子辰月壬癸戊己，巳酉丑月庚辛，亥卯未月甲乙。"), ...byMonth((m) => DE[groupOf(m)]) },
   ] },
   { name: "德秀（秀）", status: "sourced", note: "以月支三合局查天干。", methods: [
-    { id: "month", by: "M", on: "stem", quote: ["戊癸为秀", "丙辛甲己为秀", "乙庚为秀", "丁壬为秀"], ...smth("juan03/011-论德秀.txt", "卷三·论德秀", "寅午戌月戊癸为秀，申子辰月丙辛甲己，巳酉丑月乙庚，亥卯未月丁壬。"), hitAt: byMonth((m) => XIU[groupOf(m)]) },
+    { id: "month", by: "M", on: "stem", quote: ["戊癸为秀", "丙辛甲己为秀", "乙庚为秀", "丁壬为秀"], ...smth("juan03/011-论德秀.txt", "卷三·论德秀", "寅午戌月戊癸为秀，申子辰月丙辛甲己，巳酉丑月乙庚，亥卯未月丁壬。"), ...byMonth((m) => XIU[groupOf(m)]) },
   ] },
   { name: "天赦", status: "sourced", note: "按月支定季（寅卯辰春、巳午未夏、申酉戌秋、亥子丑冬，书第五章一），看日柱。", methods: [
     { id: "season-day", by: "M", on: "pillar", quote: ["有天赦日，春戊寅，夏甲午，秋戊申，冬甲子"], ...smth("juan03/007-论天月德.txt", "卷三·论天月德（天赦日）", "天赦日：春戊寅，夏甲午，秋戊申，冬甲子。"), hitAt: (chart, pos) => pos === "D" && SEASON_DAY[chart.M.branch] === `${chart.D.stem}${chart.D.branch}` },
@@ -319,7 +340,7 @@ export const SHEN_SHA_CATALOG: readonly ShenShaEntry[] = [
     { id: "dixia", by: null, on: "stem", quote: ["以甲为阳木之魁，戊为阳土之君，庚为阳金之精，地有此三物为奇", "天干年月日时顺布为吉"], ...smth("juan03/006-论三奇.txt", "卷三·论三奇（甲戊庚）", "甲戊庚地有此三物为奇；归作地下三奇按作者 2026-12-01 裁定。辛壬癸原文称「其说无据」，不收。"), hitAt: sanQi(["甲", "戊", "庚"]) },
   ] },
   { name: "红艳", status: "contested", methods: [], note: "卷三总论原文「甲乙逢午、丙寅、丁未、戊子、己辰、庚戌、辛酉、壬巳、癸申」；「戊子」「壬巳」疑有讹字。等作者确认照原文还是改字。" },
-  unresolved("天喜", "作者 2026-12-01 定用按年支、与红鸾对宫的一派（#442 裁定八），不用卷三论天月德按季的「天喜神，春戊，夏丑，秋辰、冬未」。年支派的查法钉住的原文里没有，和红鸾一起等原文。"),
+  unresolved("天喜", "作者 2026-12-01 定用按年支、与红鸾对宫的一派（#442 裁定八），不用卷三论天月德按季的「天喜神，春戊，夏丑，秋辰、冬未」。年支派的查法钉住的原文里没有，和红鸾一起等原文。口径注：钉住的作者本作「春戊」，维基文库四库本《三命通会》卷三论天月德作「春戌」，「戊」应是「戌」的讹字；这条原文是按季（月令）起查，不支持按年支的口径。四库本未钉进仓库。"),
   unresolved("红鸾", "《三命通会》卷六「红鸾天印」是食神格（丙食戊而得戊戌等），不是按年支起查的红鸾星；按年支起查的红鸾原文找不到。"),
   unresolved("国印贵人", "《三命通会》卷三论正印是纳音正库（金命见乙丑等），不是国印贵人；国印贵人的查法原文找不到。"),
   unresolved("绝夫罡"),
