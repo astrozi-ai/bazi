@@ -12,7 +12,7 @@ import { selectBaziPaipanYear } from "../select.ts";
 import type { BaziPaipanView, BuildBaziPaipanViewOptions } from "../types.ts";
 import { birth, chartOf } from "./helpers.ts";
 
-export const GOLDEN_PATH = resolve(import.meta.dir, "fixtures", "paipan.golden.json");
+export const GOLDEN_PATH = resolve(import.meta.dirname, "fixtures", "paipan.golden.json");
 
 const REFERENCE: BuildBaziPaipanViewOptions = { referenceYear: 2026, referenceMonth: 11 };
 

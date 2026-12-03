@@ -3,7 +3,7 @@
  * 公历、农历同一时刻同一张盘，负夏令时在真太阳时档放宽，时区数据初始化一次。
  * 自 `src/input/*.test.ts` 迁出（地基方案阶段 2：历法收进 @iching/core）。
  */
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import type { CalculationConventions } from "@iching/core";
 import { type BirthInput, toGregorianBirth } from "@iching/core/calendar";
@@ -92,7 +92,7 @@ it("runs fixed offsets without initialization and initializes IANA once per modu
     initTimezoneData({});
     const iana = await ChartUtils.calculateFullChart(input);
     assert.equal(iana.birthInstant.utcMillis, Date.UTC(2000, 2, 7, 4));
-  `], { cwd: import.meta.dir });
+  `], { cwd: import.meta.dirname });
   expect(child.stderr.toString()).toBe("");
   expect(child.exitCode).toBe(0);
 });

@@ -16,7 +16,7 @@
 
 import { BRANCH_ELEMENTS, STEM_ELEMENTS, type BranchName, type ElementName, type StemName } from "@iching/core";
 import { STEMS, BRANCHES, ELEMENTS, calculationConventionsSchema, type CalculationConventions } from "@iching/core";
-import { z } from "zod/v3";
+import { z } from "zod";
 import { BRANCH_HIDDEN_STEMS, TEN_GOD_RELATIONSHIPS } from "../chart/constants.ts";
 import type { BasicChartResult, FourPillars, StemBranchPair } from "../chart/types.ts";
 import type { TenGodType } from "../core-types.ts";
@@ -225,21 +225,21 @@ export const chartSnapshotSchema = z
   .superRefine((snapshot, ctx) => {
     if (snapshot.birthInput !== null && "gender" in snapshot) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["gender"],
         message: "a birth snapshot must carry gender only in birthInput",
       });
     }
     if (snapshot.inputKind === "four-pillars" && snapshot.birthInput !== null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["birthInput"],
         message: "a four-pillars snapshot must not carry a birth date",
       });
     }
     if (snapshot.inputKind === "birth" && snapshot.birthInput === null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["birthInput"],
         message: "a birth snapshot must carry its birth input",
       });
@@ -248,14 +248,14 @@ export const chartSnapshotSchema = z
     const solar = snapshot.inputKind === "birth" && policy !== "none";
     if (solar !== (snapshot.trueSolarTime !== undefined)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["trueSolarTime"],
         message: "a birth snapshot carries trueSolarTime exactly when its trueSolarTimePolicy is not none",
       });
     }
     if (solar && snapshot.daylightSaving !== undefined) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["daylightSaving"],
         message: "a true-solar-time snapshot records its conversion in trueSolarTime, not daylightSaving",
       });
@@ -265,7 +265,7 @@ export const chartSnapshotSchema = z
       (snapshot.trueSolarTime.equationOfTimeSeconds === null) !== (policy === "longitude-corrected")
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["trueSolarTime", "equationOfTimeSeconds"],
         message: "equationOfTimeSeconds is null exactly under longitude-corrected",
       });

@@ -36,4 +36,4 @@ initTimezoneData(tzdata);
 
 将示例 `timing` 中的两项偏移换成 `timezone: "Asia/Shanghai"`。第一次成功初始化后，可重复调用 `initTimezoneData`。未初始化的 IANA 请求报 `TIMEZONE_DATA_NOT_INITIALIZED`。夏令时跳过或回拨造成的不存在或重复钟点仍会按 IANA 路径报错。已经选定偏移的宿主可用固定偏移表达回拨时段的真实时刻。
 
-`@iching/bazi` 和 `@iching/core` 共用宿主安装的 `zod`（`^3.25.0 || ^4.0.0`）。
+`@iching/bazi` 和 `@iching/core` 共用宿主安装的 `zod`（`^4.6.0`）。

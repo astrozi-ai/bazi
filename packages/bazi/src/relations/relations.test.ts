@@ -6,7 +6,7 @@
  */
 
 import { BRANCHES, STEMS, type BranchName, type StemName } from "@iching/core";
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 
 import * as relations from "./index.ts";
 

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { BAZI_CORE_PACKAGE } from "./index.ts";
 
 test("the core shell loads and declares its package identity", () => {

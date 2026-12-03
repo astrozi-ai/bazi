@@ -3,7 +3,7 @@
  * 三命通会出处逐条核对原文摘句（docs/sources/sanming-tonghui，作者 2026-12-01 附件）。
  */
 import { BRANCHES, STEMS, SOURCE_DOCUMENT, type BranchName, type StemName } from "@iching/core";
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { getLuPosition, getYangRenPosition, getYinRenPosition } from "../relations/branch-relations.ts";
 import { tables } from "../index.ts";
 import {
@@ -181,11 +181,16 @@ describe("月德、月德合、德秀、天赦、十恶大败（三命通会，s
   });
 
   test("十恶大败：十日之一在日柱才算，年柱同干支不算", () => {
-    for (const day of ["甲辰", "乙巳", "壬申", "丙申", "丁亥", "庚辰", "戊戌", "癸亥", "辛巳", "乙丑"]) {
+    for (const day of ["甲辰", "乙巳", "壬申", "丙申", "丁亥", "庚辰", "戊戌", "癸亥", "辛巳", "己丑"]) {
       expect(hasShenSha("十恶大败", "D", chart(`甲子 甲子 ${day} 甲子`))).toBe(true);
     }
     expect(hasShenSha("十恶大败", "D", chart("甲子 甲子 甲子 甲子"))).toBe(false);
     expect(hasShenSha("十恶大败", "Y", chart("甲辰 甲子 甲辰 甲子"))).toBe(false);
+  });
+
+  test("十恶大败：原文字面的乙丑按 #489 裁定作己丑，乙丑日不算", () => {
+    expect(hasShenSha("十恶大败", "D", chart("甲子 甲子 乙丑 甲子"))).toBe(false);
+    expect(hasShenSha("十恶大败", "D", chart("甲子 甲子 己丑 甲子"))).toBe(true);
   });
 });
 

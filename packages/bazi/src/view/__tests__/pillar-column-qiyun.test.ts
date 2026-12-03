@@ -2,7 +2,7 @@
  * 自 AstroZi `packages/shared/src/domain/bazi/iching-paipan/__tests__/pillar-column-qiyun.test.ts` 改写（地基方案阶段 2）：
  * 去掉神煞清洗与词汇表覆盖（应用内容）；星运、旺衰经列构造器验证。
  */
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { BRANCHES, type BranchName, STEMS, type StemName } from "@iching/core";
 import { fourPillarsToChartSnapshot } from "../../snapshot/chart-snapshot.ts";
 import { BAZI_PAIPAN_EMPTY_COLUMN, columnContextOf, columnOfGanZhi, columnOfSnapshot } from "../pillar-column.ts";

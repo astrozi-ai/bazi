@@ -5,7 +5,7 @@
  * 与上游的逐项 diff 在 `../relations/upstream-diff.test.ts`。
  */
 import { BRANCHES, ELEMENTS, STEMS, type BranchName, type ElementName, type StemName, controls, generates } from "@iching/core";
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { sourceRef as kongWangSource } from "../algorithms/kong-wang.ts";
 
 import { getKongWang } from "../index.ts";

@@ -4,7 +4,7 @@
  * 自 astrozi-ai/bazi `packages/bazi/src/paipan/__tests__/paipan.golden.test.ts` 改写（地基方案阶段 2）：golden 由本包
  * 重新生成（`./paipan-golden.ts --write`），不再拿旧 golden 当准绳。
  */
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import golden from "./fixtures/paipan.golden.json";
 import { buildGolden } from "./paipan-golden.ts";
 import { buildBaziPaipanView } from "../build-view.ts";

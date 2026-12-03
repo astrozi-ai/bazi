@@ -1,5 +1,5 @@
 import { type BranchName } from "@iching/core";
-import {describe,expect,test} from "bun:test";
+import {describe, expect, test} from "vitest";
 import {getBranchHarmInjuries,BRANCH_HARM_INJURY_SOURCE} from "./branch-harm-injury.ts";
 
 

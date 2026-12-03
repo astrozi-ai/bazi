@@ -12,7 +12,7 @@
  */
 
 import { BRANCHES, STEMS, type BranchName, type StemName, STEM_YIN_YANG, BRANCH_YIN_YANG, ELEMENT_GENERATES, ELEMENT_CONTROLS } from "@iching/core";
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { getKongWang } from "../algorithms/kong-wang.ts";
 
 import * as relations from "./index.ts";
