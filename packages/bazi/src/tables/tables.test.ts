@@ -41,7 +41,7 @@ describe("旬空（author_guidance: AstroZi, 2026-11-06，#43）", () => {
 
   test("作者裁定的通用规则登记进事实表清单", () => {
     expect(kongWangSource.document).toBe("author_guidance: AstroZi, 2026-11-06");
-    expect(kongWangSource.locator).toBe("https://github.com/Ancienttwo/fortune-algo/issues/43");
+    expect(kongWangSource.locator).toBe("fortune-algo #43");
     expect(CORE_FACT_TABLE_SOURCES.kongWang).toBe(kongWangSource);
   });
 });
@@ -56,7 +56,7 @@ describe("出处", () => {
         expect(sourceRef.locator).toBe("docs/researches/20260916-root-source-guidance.md §38/40/46/57");
       } else if (name === "kongWang") {
         expect(sourceRef.document).toBe("author_guidance: AstroZi, 2026-11-06");
-        expect(sourceRef.locator).toBe("https://github.com/Ancienttwo/fortune-algo/issues/43");
+        expect(sourceRef.locator).toBe("fortune-algo #43");
       } else {
       expect({ name, locator: sourceRef.locator.startsWith("第") }).toEqual({ name, locator: true });
       }

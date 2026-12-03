@@ -190,7 +190,7 @@ export const daylightSavingSnapshotSchema = z
 
 /**
  * 真太阳时换算：真太阳时两档的出生快照必有，`none` 档和四柱输入没有（`author_guidance: AstroZi, 2026-11-09`，
- * #63 裁定 3，https://github.com/Ancienttwo/fortune-algo/issues/63#issuecomment-6731954492）。`clockTime` 是用户填的钟点，`utcTime` 是它在时区库里对应的真实时刻（夏令时已在总偏移里扣掉），
+ * fortune-algo #63 裁定 3（评论 6731954492））。`clockTime` 是用户填的钟点，`utcTime` 是它在时区库里对应的真实时刻（夏令时已在总偏移里扣掉），
  * 日柱、时柱按 `utcTime` 加两项修正后的钟面取。修正只存整数秒；`longitude-corrected` 档均时差为 null。
  */
 export const trueSolarTimeSnapshotSchema = z

@@ -6,7 +6,7 @@ import { BRANCHES, STEMS, type BranchName, type StemName, type TableSourceRef } 
 /** 六甲旬空的通用规则由作者裁定；上游实现血缘单独记录。 */
 export const sourceRef: TableSourceRef = {
   document: "author_guidance: AstroZi, 2026-11-06",
-  locator: "https://github.com/Ancienttwo/fortune-algo/issues/43",
+  locator: "fortune-algo #43",
   note: "六甲旬空属于通用规则；八字一般同时用年空、日空，月柱、时柱不起空。",
   upstream: {
     kind: "counterpart",

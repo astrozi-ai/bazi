@@ -26,13 +26,14 @@ const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
 /**
  * The single derivation of the chart's times from chart input. The clock is checked as a
  * calendar date first (`assertGregorianClock`), then read using the declared timezone or offsets; Beijing time is the real
- * moment plus eight hours and may fall before 1900 (1900-01-01 00:00 Shanghai local mean time
- * is 1899-12-31 23:54:17 Beijing), so it is never put through input validation.
+ * moment plus eight hours and may fall before 1900 (midnight opening 1900 in Shanghai local
+ * mean time falls about six minutes before midnight closing 1899 in Beijing time), so it is
+ * never put through input validation.
  *
  * `beijingTime` is only a way of writing the real moment (UTC + 8h) for the solar-term
  * comparison of 年柱、月柱、起运; it is not a conversion of the birth to Beijing time. 日柱、时柱
  * read `dayHourTime`: the birthplace standard clock under `none`, the true solar clock under the
- * two solar policies (`author_guidance: AstroZi, 2026-11-09`, #63 裁定 1, https://github.com/Ancienttwo/fortune-algo/issues/63#issuecomment-6731954492).
+ * two solar policies (`author_guidance: AstroZi, 2026-11-09`, fortune-algo #63 裁定 1（评论 6731954492）).
  */
 export function buildChartTimeContext(
 	input: ChartCalculationInput,

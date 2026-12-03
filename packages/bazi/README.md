@@ -21,7 +21,7 @@ const snapshot = toChartSnapshot(chart, {
 });
 ```
 
-偏移用整数分钟，UTC 以东为正。`utcOffsetMinutes` 把出生钟点换成真实时刻，供年柱、月柱和起运使用。`standardOffsetMinutes` 定出生地标准钟点，供 `none` 档日柱、时柱使用。上例从钟点扣去 30 分钟夏令时，快照在 `daylightSaving` 中记录这次调整。`none` 档拒收负夏令时。固定偏移排盘无需安装或加载 `tzdata`。[作者裁定 #262](https://github.com/Ancienttwo/fortune-algo/issues/262#issuecomment-7155987875)
+偏移用整数分钟，UTC 以东为正。`utcOffsetMinutes` 把出生钟点换成真实时刻，供年柱、月柱和起运使用。`standardOffsetMinutes` 定出生地标准钟点，供 `none` 档日柱、时柱使用。上例从钟点扣去 30 分钟夏令时，快照在 `daylightSaving` 中记录这次调整。`none` 档拒收负夏令时。固定偏移排盘无需安装或加载 `tzdata`。作者裁定 fortune-algo #262（评论 7155987875）
 
 ## IANA 时区
 

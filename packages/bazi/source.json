@@ -4,12 +4,12 @@
   "version": "0.5.0",
   "source": {
     "repository": "fortune-algo",
-    "commit": "82314b9afcf7bc7dfdaa97c55e70437811a8a4a4",
+    "commit": "542e7ac2dbbb3bc832dcfc8fbe94362d52719639",
     "path": "open/bazi",
     "dirty": false
   },
   "tree": {
     "algorithm": "sha256",
-    "digest": "36e340111ba0f68eeb41d729e08cad51cb7390af0055a6efd69ef08e3a93972a"
+    "digest": "55f84e88c8b1838b5427f23d93a76bb238e02b6be065162c1c0b129d804bda49"
   }
 }
