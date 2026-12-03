@@ -1,10 +1,10 @@
 // Guards the metadata every published package must carry, so a release
 // cannot go out without its license, repository link or public access.
-import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { describe, expect, test } from "vitest";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dirname, "..");
 const packageDirs = readdirSync(join(root, "packages"), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
@@ -32,7 +32,7 @@ describe.each(packageDirs)("packages/%s", (dir) => {
     expect(pkg.publishConfig).toEqual({ access: "public", provenance: true });
   });
 
-  test.if(EXPORTED.has(dir))("is an export with a source.json for this name and version", () => {
+  test.runIf(EXPORTED.has(dir))("is an export with a source.json for this name and version", () => {
     const source = JSON.parse(readFileSync(join(pkgPath, "source.json"), "utf8"));
     expect(source.schemaVersion).toBe(1);
     expect([source.package, source.version]).toEqual([pkg.name, pkg.version]);
@@ -40,7 +40,7 @@ describe.each(packageDirs)("packages/%s", (dir) => {
     expect(source.tree.algorithm).toBe("sha256");
   });
 
-  test.if(EXPORTED.has(dir))("publishes built ESM and declarations for every subpath, never its source", () => {
+  test.runIf(EXPORTED.has(dir))("publishes built ESM and declarations for every subpath, never its source", () => {
     expect(pkg.private).toBeUndefined();
     expect(pkg.files).toEqual(["dist", "README.md", "LICENSE"]);
     expect(pkg.scripts.build).toBe("tsc -p tsconfig.build.json");

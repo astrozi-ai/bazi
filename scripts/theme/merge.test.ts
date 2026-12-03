@@ -1,6 +1,6 @@
-import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { mergeThemes, PLAYGROUND_THEME, playgroundTheme, serialize } from "./merge";
+import { describe, expect, test } from "vitest";
 
 describe("the playground's theme", () => {
   test("is the merge of the UI packages' themes, as committed (run `bun run theme:playground`)", () => {
