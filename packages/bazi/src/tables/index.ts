@@ -7,8 +7,8 @@
  *
  * 判定（哪一族反生反克成立、谁比谁强、开库与否）都不在这里：那是 school 的事。
  *
- * 例外：神煞目录（`./shensha.ts`）是一条神煞一个出处，每条自带 `sourceRef`，不进
- * `CORE_FACT_TABLE_SOURCES`，由 `./shensha.test.ts` 逐条核对。
+ * 例外：神煞目录（`./shensha.ts`）和岁运神煞目录（`./shensha-luck.ts`）是一条神煞一个出处，
+ * 每条自带 `sourceRef`，不进 `CORE_FACT_TABLE_SOURCES`，由各自的测试逐条核对。
  */
 
 export {
@@ -95,4 +95,22 @@ export type {
   ShenShaPillar,
   ShenShaQueryOptions,
   ShenShaStatus,
+  ShenShaTarget,
 } from "./shensha.ts";
+export {
+  LUCK_COLUMNS,
+  LUCK_NOT_APPLICABLE,
+  LUCK_SHEN_SHA_CATALOG,
+  LUCK_SHEN_SHA_NEEDS_GENDER,
+  getLuckShenShaEntry,
+  getLuckShenShaHits,
+  getLuckShenShaHitsByMethod,
+} from "./shensha-luck.ts";
+export type {
+  LuckColumn,
+  LuckPillarInput,
+  LuckShenShaEntry,
+  LuckShenShaHit,
+  LuckShenShaMethod,
+  LuckShenShaQueryOptions,
+} from "./shensha-luck.ts";

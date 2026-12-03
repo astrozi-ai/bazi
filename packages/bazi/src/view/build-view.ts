@@ -17,7 +17,7 @@ import { buildFortune, buildGlyphs, requireTwelveDayun } from "./fortune.ts";
 import { buildInteractions } from "./interactions.ts";
 import { type ColumnContext, columnContextOf, columnOfSnapshot } from "./pillar-column.ts";
 import { buildQiyun, type QiyunTiming, qiyunTimingOf } from "./qiyun.ts";
-import { natalShenShaOf } from "./shensha.ts";
+import { natalShenShaOf, shenShaChartOf } from "./shensha.ts";
 import {
   BAZI_PAIPAN_VIEW_VERSION,
   type BaziPaipanFortune,
@@ -109,7 +109,8 @@ interface ChartParts {
 function timelineOf({ snapshot, context, fortune, birthYear }: ChartParts) {
   const yearRange = yearRangeOf(fortune, birthYear);
   const spans = dayunSpansOf(fortune);
-  const years = buildYears({ birthYear, column: context, spans }, yearRange.from, yearRange.to);
+  const shenShaChart = shenShaChartOf(snapshot, birthOf(snapshot).gender);
+  const years = buildYears({ birthYear, column: context, spans, shenShaChart }, yearRange.from, yearRange.to);
   const inputs = years.map(({ year }) => ({ year, dayun: dayunSpanForYear(spans, year)?.ganZhi ?? null }));
   return { yearRange, years, interactions: buildInteractions(snapshot, inputs) };
 }

@@ -29,7 +29,13 @@ export const PAIPAN_VIEW_RULE_REFS: readonly PaipanViewRuleRef[] = [
     id: "natal-shensha",
     status: "sourced",
     sourceRef: "open/bazi/src/tables/shensha.ts getShenShaHits（每条查法自带 sourceRef）",
-    note: "原局四柱只取默认查询命中的神煞名；大运、流年神煞待 #453。",
+    note: "原局四柱只取默认查询命中的神煞名。",
+  },
+  {
+    id: "luck-shensha",
+    status: "sourced",
+    sourceRef: "open/bazi/src/tables/shensha-luck.ts getLuckShenShaHits（每条查法自带岁运出处和查表出处）",
+    note: "大运、流年两列只取岁运默认查询命中的神煞名；原文没说岁运也论的原局神煞按作者 2026-12-03 裁定一律套岁运（#453）。",
   },
   {
     id: "month-strength",
