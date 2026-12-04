@@ -1,5 +1,5 @@
-import type { ValidationResult } from "./types";
-import type { ChartCalculationInput } from "./types";
+import type { ValidationResult } from "./types.ts";
+import type { ChartCalculationInput } from "./types.ts";
 
 export function validateChartCalculationInput(input: ChartCalculationInput): ValidationResult {
   const errors: string[] = [];

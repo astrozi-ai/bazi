@@ -1,10 +1,5 @@
-import type {
-  BranchName,
-  ElementName,
-  StemName,
-  TenGodSimplified,
-  TenGodType,
-} from "../core-types";
+import { type BranchName, type ElementName, type StemName } from "@iching/core";
+import type { TenGodSimplified, TenGodType } from "../core-types.ts";
 
 export interface StemBranchPair {
   stem: StemName;
@@ -23,8 +18,6 @@ export interface StemBranchPair {
 export interface HiddenStem {
   stem: StemName;
   element: ElementName;
-  strength: number;
-  weight: number;
   type: "primary" | "secondary" | "tertiary";
   tenGod?: TenGodType;
 }
@@ -39,14 +32,12 @@ export interface FourPillars {
   season: "春" | "夏" | "秋" | "冬" | "土月";
   elementCount: Record<ElementName, number>;
   tenGodCount: Record<TenGodType, number>;
-  hiddenStemCount: Record<ElementName, number>;
 }
 
 export interface TenGodAnalysis {
   dayMaster: StemName;
   relationships: TenGodRelationship[];
   summary: TenGodSummary;
-  patterns: TenGodPattern[];
 }
 
 export interface TenGodRelationship {
@@ -57,23 +48,11 @@ export interface TenGodRelationship {
   tenGod: TenGodType;
   tenGodSimplified: TenGodSimplified;
   element: ElementName;
-  strength: number;
   isVisible: boolean;
 }
 
 export interface TenGodSummary {
-  strongest: TenGodType;
-  weakest: TenGodType;
   visible: TenGodType[];
   hidden: TenGodType[];
   count: Record<TenGodType, number>;
-  distribution: string;
-}
-
-export interface TenGodPattern {
-  name: string;
-  type: "favorable" | "unfavorable" | "neutral";
-  components: TenGodType[];
-  description: string;
-  strength: number;
 }

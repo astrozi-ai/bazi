@@ -10,7 +10,7 @@ export interface Theme {
   cssVars: Partial<Record<Scheme, Record<string, string>>>;
 }
 
-const root = join(import.meta.dir, "../..");
+const root = join(import.meta.dirname, "../..");
 
 export const PLAYGROUND_THEME = {
   name: "AstroZi Ink",
@@ -28,7 +28,8 @@ export function mergeThemes(name: string, parts: readonly { source: string; them
   const owner = new Map<string, string>();
   for (const { source, theme } of parts) {
     for (const [scheme, values] of Object.entries(theme.cssVars) as [Scheme, Record<string, string>][]) {
-      const target = (cssVars[scheme] ??= {});
+      cssVars[scheme] ??= {};
+      const target = cssVars[scheme];
       for (const [token, value] of Object.entries(values)) {
         const key = `${scheme}.${token}`;
         const first = owner.get(key);

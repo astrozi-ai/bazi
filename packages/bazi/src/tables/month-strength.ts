@@ -12,14 +12,20 @@
  * 这是位次，不是力量分数：它回答「谁当季」，不回答「谁比谁强」。力量比较属
  * 默认裁定表第 5 条，未裁定。
  */
-import { ELEMENTS, MONTH_ORDER_ELEMENTS } from "../chart/constants";
-import type { BranchName, ElementName } from "../core-types";
-import { controlledBy, ELEMENT_CONTROLS, ELEMENT_GENERATES, generatedBy } from "./five-elements";
-import { tableSourceRef, type TableSourceRef } from "./source-ref";
+import { ELEMENTS, type BranchName, type ElementName, controlledBy, ELEMENT_CONTROLS, ELEMENT_GENERATES, generatedBy, tableSourceRef, type TableSourceRef } from "@iching/core";
+import { MONTH_ORDER_ELEMENTS } from "../chart/constants.ts";
+
+
+
 
 export const MONTH_STRENGTH_SOURCE: TableSourceRef = tableSourceRef(
   "第二章五",
   "按月令分旺相休囚死五态：当令者旺，令生者相，生令者休，克令者囚，令克者死。",
+  {
+    kind: "no_upstream",
+    reason:
+      "AstroZi chart/ 没有旺相休囚死表；patterns/body-strength-analysis 的旺衰评分是打分模型，给的是数值而不是五态位次，不是同一张表。",
+  },
 );
 
 export const MONTH_STRENGTH_STATES = ["旺", "相", "休", "囚", "死"] as const;

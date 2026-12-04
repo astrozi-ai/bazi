@@ -2,20 +2,21 @@
  * 事实表逐张核对。
  *
  * 每张表检三件事：成员正确、出处存在、不越界（不给「多」的阈值、不给力量分）。
+ * 与上游的逐项 diff 在 `../relations/upstream-diff.test.ts`。
  */
-import { describe, expect, test } from "bun:test";
-import { sourceRef as kongWangSource } from "../algorithms/kong-wang";
-import { BRANCHES, ELEMENTS, STEMS, YANG_BRANCHES, YANG_STEMS } from "../chart/constants";
-import type { BranchName, ElementName, StemName } from "../core-types";
-import { getKongWang } from "../index";
-import * as tables from "./index";
-import { CORE_FACT_TABLE_SOURCES } from "./index";
+import { BRANCHES, ELEMENTS, STEMS, type BranchName, type ElementName, type StemName, controls, generates } from "@iching/core";
+import { describe, expect, test } from "vitest";
+import { sourceRef as kongWangSource } from "../algorithms/kong-wang.ts";
+
+import { getKongWang } from "../index.ts";
+import * as tables from "./index.ts";
+import { CORE_FACT_TABLE_SOURCES } from "./index.ts";
 
 const ALL_STEMS = STEMS as readonly StemName[];
 const ALL_BRANCHES = BRANCHES as readonly BranchName[];
 const ALL_ELEMENTS = ELEMENTS as readonly ElementName[];
 
-describe("旬空（author_guidance: AstroZi, 2026-11-06）", () => {
+describe("旬空（author_guidance: AstroZi, 2026-11-06，#43）", () => {
   test.each([
     ["甲子", "甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午 辛未 壬申 癸酉", ["戌", "亥"]],
     ["甲戌", "甲戌 乙亥 丙子 丁丑 戊寅 己卯 庚辰 辛巳 壬午 癸未", ["申", "酉"]],
@@ -40,26 +41,32 @@ describe("旬空（author_guidance: AstroZi, 2026-11-06）", () => {
 
   test("作者裁定的通用规则登记进事实表清单", () => {
     expect(kongWangSource.document).toBe("author_guidance: AstroZi, 2026-11-06");
-    expect(kongWangSource.locator).toBe("作者裁定");
+    expect(kongWangSource.locator).toBe("fortune-algo #43");
     expect(CORE_FACT_TABLE_SOURCES.kongWang).toBe(kongWangSource);
   });
 });
 
 describe("出处", () => {
-  test("每张事实表都有原文章节", () => {
+  test("每张事实表都有原文章节与上游声明", () => {
     const names = Object.keys(CORE_FACT_TABLE_SOURCES);
     expect(names.length).toBe(8);
     for (const [name, sourceRef] of Object.entries(CORE_FACT_TABLE_SOURCES)) {
       if (name === "branchHarmInjury") {
         expect(sourceRef.document).toBe("author_guidance: AstroZi, 2026-09-16 / 2026-09-17");
-        expect(sourceRef.locator).toBe("作者裁定 38/40/46/57 条");
+        expect(sourceRef.locator).toBe("docs/researches/20260916-root-source-guidance.md §38/40/46/57");
       } else if (name === "kongWang") {
         expect(sourceRef.document).toBe("author_guidance: AstroZi, 2026-11-06");
-        expect(sourceRef.locator).toBe("作者裁定");
+        expect(sourceRef.locator).toBe("fortune-algo #43");
       } else {
       expect({ name, locator: sourceRef.locator.startsWith("第") }).toEqual({ name, locator: true });
       }
       expect(sourceRef.note.length).toBeGreaterThan(10);
+      if (sourceRef.upstream.kind === "no_upstream") {
+        expect(sourceRef.upstream.reason.length).toBeGreaterThan(20);
+      } else {
+        expect(sourceRef.upstream.symbol.length).toBeGreaterThan(0);
+        expect(sourceRef.upstream.note.length).toBeGreaterThan(10);
+      }
     }
   });
 });
@@ -91,42 +98,11 @@ describe("天干四冲（第四章二）", () => {
   });
 });
 
-describe("干支阴阳（第一章二）", () => {
-  test("与上游四个数组逐字一致", () => {
-    for (const stem of ALL_STEMS) {
-      expect({ stem, yy: tables.stemYinYang(stem) }).toEqual({
-        stem,
-        yy: (YANG_STEMS as readonly StemName[]).includes(stem) ? "阳" : "阴",
-      });
-    }
-    for (const branch of ALL_BRANCHES) {
-      expect({ branch, yy: tables.branchYinYang(branch) }).toEqual({
-        branch,
-        yy: (YANG_BRANCHES as readonly BranchName[]).includes(branch) ? "阳" : "阴",
-      });
-    }
-  });
-
-  test("阴阳各半", () => {
-    expect(ALL_STEMS.filter((stem) => tables.stemYinYang(stem) === "阳")).toHaveLength(5);
-    expect(ALL_BRANCHES.filter((branch) => tables.branchYinYang(branch) === "阳")).toHaveLength(6);
-  });
-});
-
-describe("五行生克与反生反克（第二章二、六）", () => {
-  test("生克成环，方向唯一", () => {
-    expect(tables.ELEMENT_GENERATES).toMatchObject({ 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" });
-    expect(tables.ELEMENT_CONTROLS).toMatchObject({ 木: "土", 土: "水", 水: "火", 火: "金", 金: "木" });
-    for (const element of ALL_ELEMENTS) {
-      expect(tables.generates(tables.generatedBy(element), element)).toBe(true);
-      expect(tables.controls(tables.controlledBy(element), element)).toBe(true);
-    }
-  });
-
-  test("反生反克十条：反生反克两族各五条，逐字与原文一致", () => {
-    // 原文 反生：木生火，木多火焰塞；火生土，火多土焦；土生金，土多金埋；
+describe("反生反克（第二章六）", () => {
+  test("反生反克十条：反生反克两族各五条，逐字与导出件第 460-461 行一致", () => {
+    // 第 460 行 反生：木生火，木多火焰塞；火生土，火多土焦；土生金，土多金埋；
     //                 金生水，金多水浊；水生木，水多木漂。
-    // 原文 反克：木克土，土多木折；土克水，水多土流动；水克火，火多水干；
+    // 第 461 行 反克：木克土，土多木折；土克水，水多土流动；水克火，火多水干；
     //                 火克金，金多火熄；金克木，木多金缺。
     expect(tables.REVERSE_CYCLE_LABELS).toEqual([
       "木多火焰塞",
@@ -150,10 +126,10 @@ describe("五行生克与反生反克（第二章二、六）", () => {
     for (const entry of tables.REVERSE_CYCLE_ENTRIES) {
       if (entry.kind === "reverse_control") {
         // 克者被被克者反伤：subject 克 excess
-        expect(tables.controls(entry.subject, entry.excess)).toBe(true);
+        expect(controls(entry.subject, entry.excess)).toBe(true);
       } else {
         // 生我者过多：excess 生 subject
-        expect(tables.generates(entry.excess, entry.subject)).toBe(true);
+        expect(generates(entry.excess, entry.subject)).toBe(true);
       }
       // 名目逐字取自原文，字数不齐（「水多土流动」五字），只断言以过量者开头
       expect(entry.label.startsWith(entry.excess)).toBe(true);
@@ -221,7 +197,7 @@ describe("四正 / 四马 / 四库（第五章一）", () => {
   });
 
   test("四库成员与 core 库表的库位一致（木未 火戌 金丑 水辰）", async () => {
-    const { getKuPosition } = await import("../relations/index");
+    const { getKuPosition } = await import("../relations/index.ts");
     for (const element of ["木", "火", "金", "水"] as const) {
       const ku = getKuPosition(element)!;
       expect({ element, cls: tables.branchClassOf(ku) }).toEqual({ element, cls: "四库" });

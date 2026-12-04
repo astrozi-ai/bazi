@@ -15,7 +15,8 @@
  * - 阴干 (乙丁己辛癸): 从长生位逆时针
  */
 
-import type { BranchName, StemName } from "../core-types";
+import { type BranchName, type StemName } from "@iching/core";
+
 
 // ============================================================
 // 🔄 十二长生状态类型定义

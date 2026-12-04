@@ -14,31 +14,21 @@
  *    (L4) 的事。这里只放"谁在哪个位置、藏了什么、十神是什么、根在哪"。
  */
 
+import { BRANCH_ELEMENTS, STEM_ELEMENTS, type BranchName, type ElementName, type StemName } from "@iching/core";
+import { STEMS, BRANCHES, ELEMENTS, calculationConventionsSchema, type CalculationConventions } from "@iching/core";
 import { z } from "zod";
-import { BRANCH_ELEMENTS, BRANCH_HIDDEN_STEMS, STEM_ELEMENTS, TEN_GOD_RELATIONSHIPS } from "../chart/constants";
-import type { BasicChartResult, FourPillars, StemBranchPair } from "../chart/types";
-import type { BranchName, ElementName, StemName, TenGodType } from "../core-types";
+import { BRANCH_HIDDEN_STEMS, TEN_GOD_RELATIONSHIPS } from "../chart/constants.ts";
+import type { BasicChartResult, FourPillars, StemBranchPair } from "../chart/types.ts";
+import type { TenGodType } from "../core-types.ts";
+import { wallClockAt } from "@iching/core/time";
 
 export const CHART_SNAPSHOT_SCHEMA_VERSION = 1;
 
 // ===== 基础枚举 =====
 
-export const stemNameSchema = z.enum(["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"]);
-export const branchNameSchema = z.enum([
-  "子",
-  "丑",
-  "寅",
-  "卯",
-  "辰",
-  "巳",
-  "午",
-  "未",
-  "申",
-  "酉",
-  "戌",
-  "亥",
-]);
-export const elementNameSchema = z.enum(["木", "火", "土", "金", "水"]);
+export const stemNameSchema = z.enum(STEMS as [StemName, ...StemName[]]);
+export const branchNameSchema = z.enum(BRANCHES as [BranchName, ...BranchName[]]);
+export const elementNameSchema = z.enum(ELEMENTS as [ElementName, ...ElementName[]]);
 export const tenGodTypeSchema = z.enum([
   "比肩",
   "劫财",
@@ -64,60 +54,6 @@ export const occurrenceIdSchema = z
     /^(?:year|month|day|hour|annual|dayun\.[1-9][0-9]*)\.(?:stem|branch)(?:\.hidden\.[0-9]+)?$/,
     "occurrenceId must look like 'day.branch' or 'month.branch.hidden.0'",
   );
-
-// ===== 计算约定 =====
-
-/** 输入日期用的是哪本历。 */
-export const calendarSchema = z.enum(["gregorian", "chinese-lunar"]);
-
-/**
- * 真太阳时策略：
- * - `none`：直接用民用钟点，不做经度或均时差修正（当前抽取实现的行为）
- * - `longitude-corrected`：只做经度时差修正
- * - `longitude-and-equation-of-time`：经度时差 + 均时差
- */
-export const trueSolarTimePolicySchema = z.enum([
-  "none",
-  "longitude-corrected",
-  "longitude-and-equation-of-time",
-]);
-
-/**
- * 换日规则：
- * - `zi-hour-23`：子初换日（23:00 起算次日）
- * - `midnight-00`：子正换日（00:00 起算次日）
- * - `late-zi-same-day`：晚子时不换日（23:00-24:00 仍作当日）
- */
-export const dayBoundaryRuleSchema = z.enum(["zi-hour-23", "midnight-00", "late-zi-same-day"]);
-
-/**
- * 起运法：
- * - `tyme4ts-child-limit`：tyme4ts `ChildLimit`（精确到时分的节气间隔折算）
- * - `three-days-one-year`：三天折一岁的整数近似
- * - `exact-solar-term-interval`：自算节气间隔，不走 tyme4ts
- */
-export const qiyunMethodSchema = z.enum([
-  "tyme4ts-child-limit",
-  "three-days-one-year",
-  "exact-solar-term-interval",
-]);
-
-export const calculationConventionsSchema = z
-  .object({
-    calendar: calendarSchema,
-    /** IANA 时区名，例如 `Asia/Shanghai`。不接受 `UTC+8` 这类偏移写法。 */
-    timezone: z
-      .string()
-      .regex(/^[A-Za-z]+(?:[_+-][A-Za-z0-9]+)*(?:\/[A-Za-z0-9]+(?:[_+-][A-Za-z0-9]+)*)+$/, {
-        message: "timezone must be an IANA zone name such as 'Asia/Shanghai'",
-      }),
-    trueSolarTimePolicy: trueSolarTimePolicySchema,
-    dayBoundaryRule: dayBoundaryRuleSchema,
-    qiyunMethod: qiyunMethodSchema,
-  })
-  .strict();
-
-export type CalculationConventions = z.infer<typeof calculationConventionsSchema>;
 
 // ===== 柱 / 藏干 / 根 =====
 
@@ -227,6 +163,46 @@ export const birthInputSnapshotSchema = z
   })
   .strict();
 
+/** 一个钟面读数（年月日时分秒），不带时区含义。 */
+export const wallClockSnapshotSchema = z
+  .object({
+    year: z.number().int(),
+    month: z.number().int().min(1).max(12),
+    day: z.number().int().min(1).max(31),
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+    second: z.number().int().min(0).max(59),
+  })
+  .strict();
+
+/**
+ * 夏令时标签：只在 `none` 档、钟点扣了夏令时的时候出现（`author_guidance: AstroZi, 2026-11-08`，
+ * Q3「要扣，并且要标签夏令时」）。`clockTime` 是用户填的钟点，`standardTime` 是扣后的
+ * 出生地标准时间，日柱、时柱按它取。真太阳时两档改记 `trueSolarTime`。
+ */
+export const daylightSavingSnapshotSchema = z
+  .object({
+    clockTime: wallClockSnapshotSchema,
+    standardTime: wallClockSnapshotSchema,
+    deductedMinutes: z.number().positive(),
+  })
+  .strict();
+
+/**
+ * 真太阳时换算：真太阳时两档的出生快照必有，`none` 档和四柱输入没有（`author_guidance: AstroZi, 2026-11-09`，
+ * fortune-algo #63 裁定 3（评论 6731954492））。`clockTime` 是用户填的钟点，`utcTime` 是它在时区库里对应的真实时刻（夏令时已在总偏移里扣掉），
+ * 日柱、时柱按 `utcTime` 加两项修正后的钟面取。修正只存整数秒；`longitude-corrected` 档均时差为 null。
+ */
+export const trueSolarTimeSnapshotSchema = z
+  .object({
+    clockTime: wallClockSnapshotSchema,
+    utcTime: wallClockSnapshotSchema,
+    longitude: z.number().min(-180).max(180),
+    longitudeOffsetSeconds: z.number().int(),
+    equationOfTimeSeconds: z.number().int().nullable(),
+  })
+  .strict();
+
 // ===== 快照 =====
 
 export const chartSnapshotSchema = z
@@ -236,6 +212,10 @@ export const chartSnapshotSchema = z
     inputKind: z.enum(["birth", "four-pillars"]),
     /** `inputKind: "four-pillars"` 时必须为 null：四柱输入不携带出生时刻。 */
     birthInput: birthInputSnapshotSchema.nullable(),
+    /** 仅四柱盘可独立携带性别（author_guidance: AstroZi, 2026-11-09「三件照建議」）。 */
+    gender: birthInputSnapshotSchema.shape.gender.optional(),
+    daylightSaving: daylightSavingSnapshotSchema.optional(),
+    trueSolarTime: trueSolarTimeSnapshotSchema.optional(),
     dayMaster: stemNameSchema,
     pillars: z.array(pillarSnapshotSchema).length(4),
     roots: z.array(rootSnapshotSchema).length(4),
@@ -243,18 +223,51 @@ export const chartSnapshotSchema = z
   })
   .strict()
   .superRefine((snapshot, ctx) => {
+    if (snapshot.birthInput !== null && "gender" in snapshot) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["gender"],
+        message: "a birth snapshot must carry gender only in birthInput",
+      });
+    }
     if (snapshot.inputKind === "four-pillars" && snapshot.birthInput !== null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["birthInput"],
         message: "a four-pillars snapshot must not carry a birth date",
       });
     }
     if (snapshot.inputKind === "birth" && snapshot.birthInput === null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["birthInput"],
         message: "a birth snapshot must carry its birth input",
+      });
+    }
+    const policy = snapshot.calculationConventions.trueSolarTimePolicy;
+    const solar = snapshot.inputKind === "birth" && policy !== "none";
+    if (solar !== (snapshot.trueSolarTime !== undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["trueSolarTime"],
+        message: "a birth snapshot carries trueSolarTime exactly when its trueSolarTimePolicy is not none",
+      });
+    }
+    if (solar && snapshot.daylightSaving !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["daylightSaving"],
+        message: "a true-solar-time snapshot records its conversion in trueSolarTime, not daylightSaving",
+      });
+    }
+    if (
+      snapshot.trueSolarTime !== undefined &&
+      (snapshot.trueSolarTime.equationOfTimeSeconds === null) !== (policy === "longitude-corrected")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["trueSolarTime", "equationOfTimeSeconds"],
+        message: "equationOfTimeSeconds is null exactly under longitude-corrected",
       });
     }
   });
@@ -269,8 +282,11 @@ export type LuckInputSnapshot = z.infer<typeof luckInputSnapshotSchema>;
 const PILLAR_KEYS = ["year", "month", "day", "hour"] as const;
 type PillarKey = (typeof PILLAR_KEYS)[number];
 
-/** 十神只读 `chart/constants.ts` 的 `TEN_GOD_RELATIONSHIPS`，不另立一张表。 */
-function tenGodOf(dayMaster: StemName, target: StemName): TenGodType {
+/**
+ * 十神只读 `chart/constants.ts` 的 `TEN_GOD_RELATIONSHIPS`，不另立一张表；查不到就抛错，不兜底成比肩。
+ * 快照之外要十神的地方（排盘 view 的流年列）也从这里取。
+ */
+export function tenGodOf(dayMaster: StemName, target: StemName): TenGodType {
   const tenGod = TEN_GOD_RELATIONSHIPS[`${dayMaster}${target}`];
   if (tenGod === undefined) {
     throw new Error(`TEN_GOD_RELATIONSHIPS has no entry for ${dayMaster}${target}`);
@@ -311,7 +327,7 @@ function buildBranchOccurrence(
   };
 }
 
-function buildPillars(fourPillars: FourPillars, dayMaster: StemName): PillarSnapshot[] {
+function buildPillars(fourPillars: Pick<FourPillars, "year" | "month" | "day" | "hour">, dayMaster: StemName): PillarSnapshot[] {
   return PILLAR_KEYS.map((key) => {
     const pair: StemBranchPair = fourPillars[key];
     return {
@@ -365,31 +381,76 @@ function buildLuck(result: BasicChartResult, dayMaster: StemName): LuckInputSnap
   };
 }
 
+const CHECKED_CONVENTIONS = [
+  "timezone", "utcOffsetMinutes", "standardOffsetMinutes", "trueSolarTimePolicy", "dayBoundaryRule",
+] as const;
+type CheckedConvention = (typeof CHECKED_CONVENTIONS)[number];
+
+export class ChartSnapshotError extends Error {
+  constructor(
+    readonly code: "SNAPSHOT_CONVENTIONS_MISMATCH",
+    message: string,
+    readonly details: { field: CheckedConvention; declared: string | number | undefined; computed: string | number | undefined }[],
+  ) {
+    super(message);
+    this.name = "ChartSnapshotError";
+  }
+}
+
 /**
  * 从 `BasicChartResult` 投影出生输入的快照。
  *
  * `conventions` 必须由调用方显式声明：本函数不会从 `result.options` 或 `result.input`
- * 推断历法/时区/真太阳时策略/换日规则/起运法。
+ * 推断历法/出生时区/真太阳时策略/换日规则/起运法。声明的时区或偏移、真太阳时策略、换日规则与排盘输入
+ * 不一致时抛 `SNAPSHOT_CONVENTIONS_MISMATCH`：快照不能标着一种约定、装着另一种
+ * 约定算出的盘，也不替调用方改写。其余两项排盘输入里没有对应字段，由宿主对照已实现约定把守。
  */
 export function toChartSnapshot(
   result: BasicChartResult,
   conventions: CalculationConventions,
 ): ChartSnapshot {
+  const mismatches = CHECKED_CONVENTIONS
+    .filter((field) => conventions[field] !== result.input[field])
+    .map((field) => ({ field, declared: conventions[field], computed: result.input[field] }));
+  if (mismatches.length > 0) {
+    throw new ChartSnapshotError(
+      "SNAPSHOT_CONVENTIONS_MISMATCH",
+      `声明的计算约定与排盘输入不一致：${mismatches
+        .map(({ field, declared, computed }) => `${field} 声明 ${declared}，排盘按 ${computed}`)
+        .join("；")}`,
+      mismatches,
+    );
+  }
   const dayMaster = result.fourPillars.dayMaster;
   const pillars = buildPillars(result.fourPillars, dayMaster);
+  const clockTime = {
+    year: result.input.year,
+    month: result.input.month,
+    day: result.input.day,
+    hour: result.input.hour,
+    minute: result.input.minute ?? 0,
+    second: result.input.second ?? 0,
+  };
+  const { deductedDstMinutes, standardTime, utcMillis } = result.birthInstant;
+  const { trueSolarTime } = result;
   return chartSnapshotSchema.parse({
     schemaVersion: CHART_SNAPSHOT_SCHEMA_VERSION,
     calculationConventions: conventions,
     inputKind: "birth",
-    birthInput: {
-      year: result.input.year,
-      month: result.input.month,
-      day: result.input.day,
-      hour: result.input.hour,
-      minute: result.input.minute ?? 0,
-      second: result.input.second ?? 0,
-      gender: result.input.gender,
-    },
+    birthInput: { ...clockTime, gender: result.input.gender },
+    ...(trueSolarTime === null
+      ? deductedDstMinutes > 0
+        ? { daylightSaving: { clockTime, standardTime, deductedMinutes: deductedDstMinutes } }
+        : {}
+      : {
+          trueSolarTime: {
+            clockTime,
+            utcTime: wallClockAt(utcMillis),
+            longitude: trueSolarTime.longitude,
+            longitudeOffsetSeconds: trueSolarTime.longitudeOffsetSeconds,
+            equationOfTimeSeconds: trueSolarTime.equationOfTimeSeconds,
+          },
+        }),
     dayMaster,
     pillars,
     roots: buildRoots(pillars),
@@ -398,7 +459,8 @@ export function toChartSnapshot(
 }
 
 /**
- * 从显式四柱投影快照，不需要出生日期。
+ * 从显式四柱投影快照，不需要出生日期；性别可选且仅写在四柱快照的 `gender`。
+ * 不给性别时不写字段，保留既有快照字节与 chartHash。
  *
  * `BasicChartCalculator` 今天只接受 `year/month/day/hour` 的出生输入，没有
  * "只给四柱" 的入口；四柱输入因此直接从 `FourPillars` 构造，绕开排盘器。
@@ -406,8 +468,9 @@ export function toChartSnapshot(
  * 需要岁运时由调用方在 `inputKind: "birth"` 一侧取。
  */
 export function fourPillarsToChartSnapshot(
-  fourPillars: FourPillars,
+  fourPillars: Pick<FourPillars, "year" | "month" | "day" | "hour" | "dayMaster">,
   conventions: CalculationConventions,
+  gender?: ChartSnapshot["gender"],
 ): ChartSnapshot {
   const dayMaster = fourPillars.dayMaster;
   const pillars = buildPillars(fourPillars, dayMaster);
@@ -416,6 +479,7 @@ export function fourPillarsToChartSnapshot(
     calculationConventions: conventions,
     inputKind: "four-pillars",
     birthInput: null,
+    ...(gender === undefined ? {} : { gender }),
     dayMaster,
     pillars,
     roots: buildRoots(pillars),

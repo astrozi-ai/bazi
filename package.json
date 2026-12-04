@@ -1,21 +1,27 @@
 {
   "name": "bazi-monorepo",
   "private": true,
+  "packageManager": "bun@1.4.5",
   "type": "module",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "tsc -b packages/bazi packages/mcp",
-    "test": "bun test --path-ignore-patterns='**/dist/**' --path-ignore-patterns='apps/**'",
-    "check": "bun run typecheck && bun run test",
-    "changeset": "changeset",
+    "check:source": "bun scripts/check-source.ts",
+    "lint": "biome lint --diagnostic-level=error .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p packages/bazi/tsconfig.build.json",
+    "test": "bun --bun vitest run",
+    "check": "bun run check:source && bun run lint && bun run typecheck && bun run build && bun run test",
     "engine:nsh": "bun scripts/build-nsh-engine.ts",
     "theme:playground": "bun scripts/theme/build-playground-theme.ts"
   },
   "devDependencies": {
-    "@changesets/cli": "2.29.7",
-    "@types/bun": "1.3.1",
-    "typescript": "5.9.3"
+    "@biomejs/biome": "2.6.9",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2",
+    "tzdata": "1.0.54",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   }
 }

@@ -1,27 +1,24 @@
 /**
- * @iching/bazi — chart facts (L0) and relation tables (L1) for BaZi.
+ * @iching/bazi — research-layer chart facts (L0) and relation tables (L1).
  *
- * Owns the 排盘事实层, the single relation authority, and the ChartSnapshot
- * projection. It holds no school rulings: strength scoring, patterns and
- * useful gods belong to the packages that build on it.
+ * Owns the extracted排盘事实层, the single relation authority, and the
+ * ChartSnapshot projection. Must never import `@fa/kernel` (was `@fa/bazi-engine`) or any
+ * `@fa/school-*` package; `scripts/check-engine-boundaries.ts` enforces that
+ * direction. Upstream lineage for every extracted file lives in
+ * `engine/upstream-manifest.json`.
  */
 export const BAZI_CORE_PACKAGE = "@iching/bazi" as const;
 
 export type {
-  BranchName,
-  ElementName,
-  GenderType,
-  StemName,
   TenGodSimplified,
   TenGodType,
-  YinYangType,
-} from "./core-types";
+} from "./core-types.ts";
 
-export * from "./chart";
-export * as relations from "./relations";
-export * as tables from "./tables";
-export { getKongWang } from "./algorithms/kong-wang";
-export * from "./snapshot/chart-snapshot";
+export * from "./chart/index.ts";
+export * as relations from "./relations/index.ts";
+export * as tables from "./tables/index.ts";
+export { getKongWang } from "./algorithms/kong-wang.ts";
+export * from "./snapshot/chart-snapshot.ts";
 export {
   buildRuntimeCurrentAsOfContext,
   calculateFullAgeAt,
@@ -30,9 +27,5 @@ export {
   normalizeBaziAsOfContext,
   resolveBaziAsOfContext,
   resolveRuntimeCurrentBaziAsOfContext,
-} from "./time-context";
-export type { BaziAsOfContext, BaziAsOfSource } from "./time-context";
-
-export * as shensha from "./shensha/shensha";
-export * as paipan from "./paipan/index";
-export { BirthInputError, type CalendarMonth, lunarLabelOf, monthsOf, shichenOf, toChartInput, type BirthCalendar, type BirthInput } from "./input/birth-input";
+} from "./time-context.ts";
+export type { BaziAsOfContext, BaziAsOfSource } from "./time-context.ts";

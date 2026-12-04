@@ -1,114 +1,60 @@
 /**
  * 基础排盘模块 - 常量数据
- * 天干地支、五行、十神、藏干等基础数据表
+ * 十神、藏干、纳音和季节等排盘数据表
  */
 
-import type {
-  BranchName,
-  ElementName,
-  StemName,
-  TenGodSimplified,
-  TenGodType,
-} from "../core-types";
-import type { HiddenStem } from "./types";
-
-// ===== 天干地支基础数据 =====
-
-export const STEMS: StemName[] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-export const BRANCHES: BranchName[] = [
-  "子",
-  "丑",
-  "寅",
-  "卯",
-  "辰",
-  "巳",
-  "午",
-  "未",
-  "申",
-  "酉",
-  "戌",
-  "亥",
-];
-export const ELEMENTS: ElementName[] = ["木", "火", "土", "金", "水"];
-
-// ===== 五行对应关系 =====
-
-export const STEM_ELEMENTS: Record<StemName, ElementName> = {
-  甲: "木",
-  乙: "木",
-  丙: "火",
-  丁: "火",
-  戊: "土",
-  己: "土",
-  庚: "金",
-  辛: "金",
-  壬: "水",
-  癸: "水",
-};
-
-export const BRANCH_ELEMENTS: Record<BranchName, ElementName> = {
-  寅: "木",
-  卯: "木",
-  巳: "火",
-  午: "火",
-  辰: "土",
-  未: "土",
-  戌: "土",
-  丑: "土",
-  申: "金",
-  酉: "金",
-  子: "水",
-  亥: "水",
-};
+import { type BranchName, type ElementName } from "@iching/core";
+import type { TenGodSimplified, TenGodType } from "../core-types.ts";
+import type { HiddenStem } from "./types.ts";
 
 // ===== 地支藏干表 =====
 
 export const BRANCH_HIDDEN_STEMS: Record<BranchName, HiddenStem[]> = {
-  子: [{ stem: "癸", element: "水", strength: 100, weight: 1.0, type: "primary" }],
+  子: [{ stem: "癸", element: "水", type: "primary" }],
   丑: [
-    { stem: "己", element: "土", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "癸", element: "水", strength: 30, weight: 0.3, type: "tertiary" },
-    { stem: "辛", element: "金", strength: 50, weight: 0.5, type: "secondary" },
+    { stem: "己", element: "土", type: "primary" },
+    { stem: "癸", element: "水", type: "tertiary" },
+    { stem: "辛", element: "金", type: "secondary" },
   ],
   寅: [
-    { stem: "甲", element: "木", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "丙", element: "火", strength: 50, weight: 0.5, type: "secondary" },
-    { stem: "戊", element: "土", strength: 30, weight: 0.3, type: "tertiary" },
+    { stem: "甲", element: "木", type: "primary" },
+    { stem: "丙", element: "火", type: "secondary" },
+    { stem: "戊", element: "土", type: "tertiary" },
   ],
-  卯: [{ stem: "乙", element: "木", strength: 100, weight: 1.0, type: "primary" }],
+  卯: [{ stem: "乙", element: "木", type: "primary" }],
   辰: [
-    { stem: "戊", element: "土", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "乙", element: "木", strength: 30, weight: 0.3, type: "tertiary" },
-    { stem: "癸", element: "水", strength: 50, weight: 0.5, type: "secondary" },
+    { stem: "戊", element: "土", type: "primary" },
+    { stem: "乙", element: "木", type: "tertiary" },
+    { stem: "癸", element: "水", type: "secondary" },
   ],
   巳: [
-    { stem: "丙", element: "火", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "戊", element: "土", strength: 50, weight: 0.5, type: "secondary" },
-    { stem: "庚", element: "金", strength: 30, weight: 0.3, type: "tertiary" },
+    { stem: "丙", element: "火", type: "primary" },
+    { stem: "戊", element: "土", type: "secondary" },
+    { stem: "庚", element: "金", type: "tertiary" },
   ],
   午: [
-    { stem: "丁", element: "火", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "己", element: "土", strength: 30, weight: 0.3, type: "tertiary" },
+    { stem: "丁", element: "火", type: "primary" },
+    { stem: "己", element: "土", type: "tertiary" },
   ],
   未: [
-    { stem: "己", element: "土", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "丁", element: "火", strength: 30, weight: 0.3, type: "tertiary" },
-    { stem: "乙", element: "木", strength: 50, weight: 0.5, type: "secondary" },
+    { stem: "己", element: "土", type: "primary" },
+    { stem: "丁", element: "火", type: "tertiary" },
+    { stem: "乙", element: "木", type: "secondary" },
   ],
   申: [
-    { stem: "庚", element: "金", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "壬", element: "水", strength: 50, weight: 0.5, type: "secondary" },
-    { stem: "戊", element: "土", strength: 30, weight: 0.3, type: "tertiary" },
+    { stem: "庚", element: "金", type: "primary" },
+    { stem: "壬", element: "水", type: "secondary" },
+    { stem: "戊", element: "土", type: "tertiary" },
   ],
-  酉: [{ stem: "辛", element: "金", strength: 100, weight: 1.0, type: "primary" }],
+  酉: [{ stem: "辛", element: "金", type: "primary" }],
   戌: [
-    { stem: "戊", element: "土", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "辛", element: "金", strength: 30, weight: 0.3, type: "tertiary" },
-    { stem: "丁", element: "火", strength: 50, weight: 0.5, type: "secondary" },
+    { stem: "戊", element: "土", type: "primary" },
+    { stem: "辛", element: "金", type: "tertiary" },
+    { stem: "丁", element: "火", type: "secondary" },
   ],
   亥: [
-    { stem: "壬", element: "水", strength: 100, weight: 1.0, type: "primary" },
-    { stem: "甲", element: "木", strength: 30, weight: 0.3, type: "tertiary" },
+    { stem: "壬", element: "水", type: "primary" },
+    { stem: "甲", element: "木", type: "tertiary" },
   ],
 };
 
@@ -240,27 +186,6 @@ export const TEN_GOD_SIMPLIFIED: Record<TenGodType, TenGodSimplified> = {
   正官: "官",
   偏印: "枭",
   正印: "印",
-};
-
-// ===== 十神特性表 =====
-
-type TenGodCharacteristic = {
-  nature: "positive" | "negative" | "neutral";
-  strength: number;
-  description: string;
-};
-
-export const TEN_GOD_CHARACTERISTICS: Record<TenGodType, TenGodCharacteristic> = {
-  比肩: { nature: "neutral", strength: 70, description: "自我意识强，独立自主，竞争意识" },
-  劫财: { nature: "negative", strength: 60, description: "争夺心强，冲动易怒，破财象征" },
-  食神: { nature: "positive", strength: 80, description: "才华横溢，享受生活，子女宫" },
-  伤官: { nature: "neutral", strength: 75, description: "聪明才智，反叛精神，艺术天赋" },
-  偏财: { nature: "positive", strength: 85, description: "善于经营，偏门财源，风流多情" },
-  正财: { nature: "positive", strength: 90, description: "正当收入，稳定财源，妻子象征" },
-  七杀: { nature: "negative", strength: 65, description: "权威象征，压力挑战，小人是非" },
-  正官: { nature: "positive", strength: 95, description: "正当权力，社会地位，丈夫象征" },
-  偏印: { nature: "negative", strength: 55, description: "偏门学问，孤独象征，继母代表" },
-  正印: { nature: "positive", strength: 88, description: "学问智慧，长辈关爱，母亲象征" },
 };
 
 // ===== 纳音五行表 =====
@@ -427,26 +352,6 @@ export const MONTH_ORDER_ELEMENTS: Record<BranchName, ElementName> = {
   丑: "土",
 };
 
-// ===== 大运起法规则 =====
-
-export const MAJOR_PERIOD_RULES = {
-  // 阳年男命、阴年女命顺排
-  forward: {
-    male: ["阳年"], // 甲、丙、戊、庚、壬
-    female: ["阴年"], // 乙、丁、己、辛、癸
-  },
-  // 阴年男命、阳年女命逆排
-  backward: {
-    male: ["阴年"], // 乙、丁、己、辛、癸
-    female: ["阳年"], // 甲、丙、戊、庚、壬
-  },
-};
-
-// ===== 阳干阴干表 =====
-
-export const YANG_STEMS: StemName[] = ["甲", "丙", "戊", "庚", "壬"];
-export const YIN_STEMS: StemName[] = ["乙", "丁", "己", "辛", "癸"];
-
 // ===== 十神数组 =====
 
 export const TEN_GODS: TenGodType[] = [
@@ -461,42 +366,6 @@ export const TEN_GODS: TenGodType[] = [
   "偏印",
   "正印",
 ];
-
-// ===== 十神五行属性 =====
-
-export const TEN_GOD_ELEMENTS: Record<TenGodType, ElementName> = {
-  比肩: "木", // 与日主同五行
-  劫财: "木", // 与日主同五行
-  食神: "火", // 日主所生
-  伤官: "火", // 日主所生
-  偏财: "土", // 日主所克
-  正财: "土", // 日主所克
-  七杀: "金", // 克日主
-  正官: "金", // 克日主
-  偏印: "水", // 生日主
-  正印: "水", // 生日主
-};
-
-export const YANG_BRANCHES: BranchName[] = ["子", "寅", "辰", "午", "申", "戌"];
-export const YIN_BRANCHES: BranchName[] = ["丑", "卯", "巳", "未", "酉", "亥"];
-
-// ===== 五行相生相克表 =====
-
-export const ELEMENT_GENERATION = {
-  木: "火",
-  火: "土",
-  土: "金",
-  金: "水",
-  水: "木",
-};
-
-export const ELEMENT_RESTRICTION = {
-  木: "土",
-  火: "金",
-  土: "水",
-  金: "木",
-  水: "火",
-};
 
 // ===== 算法版本 =====
 
@@ -521,11 +390,9 @@ export const DEFAULT_CHART_OPTIONS = {
 export const PRECISION_SETTINGS = {
   standard: {
     ageDecimalPlaces: 0,
-    strengthDecimalPlaces: 1,
   },
   high: {
     ageDecimalPlaces: 1,
-    strengthDecimalPlaces: 2,
   },
 };
 

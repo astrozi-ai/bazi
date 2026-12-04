@@ -5,10 +5,10 @@
  * 对称性、双射（无重复指向）、12 支覆盖、刑组闭合、争议成员不得有默认值。
  */
 
-import { describe, expect, test } from "bun:test";
-import { BRANCHES, STEMS } from "../chart/constants";
-import type { BranchName, StemName } from "../core-types";
-import * as relations from "./index";
+import { BRANCHES, STEMS, type BranchName, type StemName } from "@iching/core";
+import { describe, expect, test } from "vitest";
+
+import * as relations from "./index.ts";
 
 const ALL_BRANCHES = BRANCHES as readonly BranchName[];
 const ALL_STEMS = STEMS as readonly StemName[];
@@ -355,33 +355,61 @@ describe("天干相克", () => {
   });
 });
 
-describe("争议成员不得有默认值", () => {
-  test("relations 不导出任何相绝查询入口", () => {
-    const exported = Object.keys(relations);
-    expect(exported).not.toContain("getBranchAbsolute");
-    expect(exported).not.toContain("isBranchAbsolute");
-    expect(exported.filter((name) => name.toLowerCase().includes("absolute"))).toEqual([
-      "BRANCH_ABSOLUTE_CONTEST",
-    ]);
+describe("相绝：书中四组，双向互绝（作者 2026-12-03 裁定）", () => {
+  const FOUR_ABSOLUTE = [["寅", "酉"], ["卯", "申"], ["午", "亥"], ["子", "巳"]] as const;
+
+  test("Given 四绝的任一组 When 两个方向查询 Then 都相绝", () => {
+    for (const [left, right] of FOUR_ABSOLUTE) {
+      expect(relations.isBranchAbsolute(left, right)).toBe(true);
+      expect(relations.isBranchAbsolute(right, left)).toBe(true);
+      expect(relations.getBranchAbsolute(left)).toBe(right);
+      expect(relations.getBranchAbsolute(right)).toBe(left);
+    }
   });
 
-  test("contested 只记来源差异，每条变体都有出处", () => {
-    expect(relations.CONTESTED_RELATIONS).toHaveLength(2);
+  test("Given 全部 144 个支对 When 查相绝 Then 只有四组的 8 个有向命中", () => {
+    const hits = ALL_BRANCHES.flatMap((left) =>
+      ALL_BRANCHES.filter((right) => relations.isBranchAbsolute(left, right)).map((right) => `${left}${right}`),
+    );
+    expect(hits.sort()).toEqual(["亥午", "卯申", "午亥", "子巳", "寅酉", "巳子", "申卯", "酉寅"].sort());
+  });
+
+  test("Given 辰戌丑未 When 查相绝对象 Then 没有", () => {
+    for (const branch of ["辰", "戌", "丑", "未"] as const) {
+      expect(relations.getBranchAbsolute(branch)).toBeNull();
+    }
+  });
+
+  test("Given 上游有向十二条独有的条目 When 查相绝 Then 不相绝（无书源，不取）", () => {
+    expect(relations.isBranchAbsolute("戌", "卯")).toBe(false);
+    expect(relations.isBranchAbsolute("丑", "午")).toBe(false);
+    expect(relations.isBranchAbsolute("辰", "酉")).toBe(false);
+    expect(relations.isBranchAbsolute("未", "子")).toBe(false);
+  });
+
+  test("出处指向书第十章二与作者裁定", () => {
+    expect(relations.BRANCH_ABSOLUTE_SOURCE.locator).toContain("1038–1046");
+    expect(relations.BRANCH_ABSOLUTE_SOURCE.note).toContain("author_guidance: AstroZi, 2026-12-03");
+  });
+});
+
+describe("争议成员不得有默认值", () => {
+  test("contested 只剩土库，相绝不再登记为争议", () => {
+    expect(Object.keys(relations).filter((name) => name.includes("CONTEST"))).toEqual(["CONTESTED_RELATIONS", "CONTESTED_STORAGE_ELEMENTS", "EARTH_STORAGE_CONTEST"]);
+    expect(relations.CONTESTED_RELATIONS.map((contest) => contest.relation)).toEqual(["土库"]);
+  });
+
+  test("contested 只记来源差异，每条变体都有 upstream 出处", () => {
+    expect(relations.CONTESTED_RELATIONS).toHaveLength(1);
     for (const contest of relations.CONTESTED_RELATIONS) {
       expect(contest.variants.length).toBeGreaterThanOrEqual(2);
       for (const variant of contest.variants) {
-        expect(variant.provenance).toMatch(/^AstroZi \S+：.+$/);
+        expect(variant.provenance).toMatch(/^packages\/bazi-core\/src\/.+\.ts:\d+(-\d+)?$/);
         expect(variant.note.length).toBeGreaterThan(0);
       }
       // 互斥：不同变体不得主张同一份数据
       const claims = contest.variants.map((variant) => JSON.stringify(variant.claim));
       expect(new Set(claims).size).toBe(claims.length);
     }
-  });
-
-  test("相绝的两个变体确实不同：有向表含对称表没有的条目", () => {
-    const [symmetric, directed] = relations.BRANCH_ABSOLUTE_CONTEST.variants;
-    expect(symmetric?.claim["戌"]).toBeUndefined();
-    expect(directed?.claim["戌"]).toEqual(["卯"]);
   });
 });

@@ -8,10 +8,13 @@
  *              `chart/branchRelations.ts` 的 `STEM_COMBINATION_PAIRS`)，
  *              本仓只保留一份，即下面的 `STEM_COMBINATION_PAIRS`。
  *
- * 源自 AstroZi 排盘引擎的关系表，按作者裁定重写。
+ * 抽取自 AstroZi `packages/bazi-core/src/chart/stemRelations.ts`
+ * @ commit b2d482e6048234c9f7c70619ce795516f1a75ef1，改写点见
+ * `engine/upstream-manifest.json` 与 `./upstream-diff.test.ts`。
  */
 
-import type { ElementName, StemName } from "../core-types";
+import { type ElementName, type StemName } from "@iching/core";
+
 
 // ============================================================
 // 🤝 天干五合关系 (Five Combinations)

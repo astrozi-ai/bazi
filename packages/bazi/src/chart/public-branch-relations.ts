@@ -45,4 +45,4 @@ export {
 	isThreeGathering,
 	isYangRenPosition,
 	stemHiddenHarmony,
-} from "../relations";
+} from "../relations/index.ts";
