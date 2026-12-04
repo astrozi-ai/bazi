@@ -22,7 +22,7 @@ jobs:
   playground:
     runs-on: ubuntu-latest
     env:
-      NSH_VERSION: v0.4.0
+      NSH_VERSION: v0.8.1
       NSH_ASSET: nsh-linux-x86_64.tar.gz
     steps:
       - uses: actions/checkout@v5

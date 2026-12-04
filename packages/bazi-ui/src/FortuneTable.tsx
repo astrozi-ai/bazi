@@ -2,12 +2,13 @@
 import { Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { Button } from "nsh/base";
-import type { paipan } from "./engine";
+import type { view as paipan } from "./engine";
+import type { FortuneCell, FortuneTableState } from "./fortune-table";
 import { ELEMENT_TEXT, type FiveElement } from "./elements";
 
-type Cell = paipan.BaziFortuneCell;
+type Cell = FortuneCell;
 type Glyphs = paipan.BaziPaipanGlyphs;
-type State = paipan.BaziFortuneTableState;
+type State = FortuneTableState;
 
 const ROW_LABELS = [
   ["大", "运"],
@@ -19,7 +20,8 @@ const PAGER_GLYPH: Record<string, string> = { more: ">", more_liyue: ">", back: 
 
 /** Element and ten god of a 干支 glyph, read from the view; a glyph it lacks is a broken view. */
 function glyphOf(glyphs: Glyphs, kind: keyof Glyphs, glyph: string) {
-  const found = glyphs[kind][glyph];
+  const table: Readonly<Record<string, Glyphs["stems"][keyof Glyphs["stems"]] | undefined>> = glyphs[kind];
+  const found = table[glyph];
   if (!found) throw new Error(`排盘 view has no glyph entry for ${glyph}`);
   return { color: ELEMENT_TEXT[found.element as FiveElement], tenGod: found.tenGod };
 }

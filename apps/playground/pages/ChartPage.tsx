@@ -8,11 +8,11 @@ import { nav } from "../nav";
 import { FortuneTable } from "../../../packages/bazi-ui/src/FortuneTable";
 import { Header } from "../../../packages/ui/src/Header";
 import { PaipanGrid } from "../../../packages/bazi-ui/src/PaipanGrid";
-import type { BirthInput } from "../../../packages/bazi/nsh/iching-bazi";
+import type { calendar } from "../../../packages/bazi/nsh/iching-bazi";
 
 const TITLE = "八字排盘";
 
-export function ChartPage(props: { input: BirthInput }) {
+export function ChartPage(props: { input: calendar.BirthInput }) {
   const sheet = useSheet(() => props.input);
   return (
     <NavPage title={TITLE} header={<Header title={TITLE} onBack={() => nav.pop()} />}>

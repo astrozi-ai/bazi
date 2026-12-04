@@ -1,6 +1,6 @@
 // The playground's flows, with the steps a user takes; expected cells come from the package's golden.
 import { expect, open, test } from "nsh/test";
-import golden from "../../packages/bazi/src/paipan/__tests__/fixtures/synthetic/paipan.golden.json";
+import golden from "../../packages/bazi/src/view/__tests__/fixtures/paipan.golden.json";
 import { cachedSheets, loadSheet } from "./engine/sheet";
 
 const PHONE = { platform: "ios" } as const;
@@ -94,11 +94,11 @@ test("one moment is computed once, whichever calendar it was entered in", async 
   const before = cachedSheets();
   const reference = { year: 2026, month: 11 };
   const lunar = loadSheet(
-    { calendar: "chinese-lunar", year: 2001, month: 4, day: 24, isLeapMonth: true, hour: 8, minute: 30, gender: "female" },
+    { calendar: "chinese-lunar", year: 2001, month: 4, day: 24, isLeapMonth: true, hour: 8, minute: 30, second: 0, gender: "female" },
     reference,
   );
   const solar = loadSheet(
-    { calendar: "gregorian", year: 2001, month: 6, day: 15, isLeapMonth: false, hour: 8, minute: 30, gender: "female" },
+    { calendar: "gregorian", year: 2001, month: 6, day: 15, isLeapMonth: false, hour: 8, minute: 30, second: 0, gender: "female" },
     reference,
   );
   expect(solar).toBe(lunar);

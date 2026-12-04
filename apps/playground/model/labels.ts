@@ -12,4 +12,4 @@ export function birthLine(sheet: Sheet): string {
 }
 
 /** The conventions every chart here is cast with. */
-export const CONVENTION_LINE = "按出生地钟点排盘，未做真太阳时修正 · 子初换日 · 起运按节气间隔折算";
+export const CONVENTION_LINE = "按 UTC+8 钟点排盘，不扣夏令时，未做真太阳时修正 · 子初换日 · 起运按节气间隔折算";

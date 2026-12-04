@@ -7,7 +7,7 @@ import { nav } from "../nav";
 import { DesktopBirthForm } from "../../../packages/bazi-ui/src/DesktopBirthForm";
 import { Header } from "../../../packages/ui/src/Header";
 import { MobileBirthForm } from "../../../packages/bazi-ui/src/MobileBirthForm";
-import { BirthInputError, toChartInput } from "../../../packages/bazi/nsh/iching-bazi";
+import { calendar } from "../../../packages/bazi/nsh/iching-bazi";
 
 const TITLE = "八字排盘";
 
@@ -22,9 +22,9 @@ export function InputPage() {
     const input = birthInputOf(form());
     if (!input) return;
     try {
-      toChartInput(input);
+      calendar.toGregorianBirth(input);
     } catch (error) {
-      if (!(error instanceof BirthInputError)) throw error;
+      if (!(error instanceof calendar.BirthInputError)) throw error;
       problem.set(error.message);
       return;
     }
