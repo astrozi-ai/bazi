@@ -49,7 +49,7 @@ describe("旬空（author_guidance: AstroZi, 2026-11-06，#43）", () => {
 describe("出处", () => {
   test("每张事实表都有原文章节与上游声明", () => {
     const names = Object.keys(CORE_FACT_TABLE_SOURCES);
-    expect(names.length).toBe(8);
+    expect(names.length).toBe(9);
     for (const [name, sourceRef] of Object.entries(CORE_FACT_TABLE_SOURCES)) {
       if (name === "branchHarmInjury") {
         expect(sourceRef.document).toBe("author_guidance: AstroZi, 2026-09-16 / 2026-09-17");

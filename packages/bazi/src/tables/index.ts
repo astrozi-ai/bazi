@@ -46,7 +46,7 @@ export {
 } from "./branch-class.ts";
 export type { BranchClass } from "./branch-class.ts";
 
-import { FIVE_ELEMENT_CYCLE_SOURCE, type TableSourceRef, YIN_YANG_SOURCE } from "@iching/core";
+import { ELEMENT_IMAGERY_SOURCE, FIVE_ELEMENT_CYCLE_SOURCE, type TableSourceRef, YIN_YANG_SOURCE } from "@iching/core";
 import { sourceRef as KONG_WANG_SOURCE } from "../algorithms/kong-wang.ts";
 import { BRANCH_HARM_INJURY_SOURCE } from "./branch-harm-injury.ts";
 import { BRANCH_CLASS_SOURCE } from "./branch-class.ts";
@@ -64,6 +64,7 @@ export const CORE_FACT_TABLE_SOURCES: Readonly<Record<string, TableSourceRef>> =
   stemFourClash: STEM_FOUR_CLASH_SOURCE,
   yinYang: YIN_YANG_SOURCE,
   fiveElementCycle: FIVE_ELEMENT_CYCLE_SOURCE,
+  elementImagery: ELEMENT_IMAGERY_SOURCE,
   fiveElementReverse: FIVE_ELEMENT_REVERSE_SOURCE,
   monthStrength: MONTH_STRENGTH_SOURCE,
   branchClass: BRANCH_CLASS_SOURCE,

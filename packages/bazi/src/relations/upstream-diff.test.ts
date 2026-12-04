@@ -4,14 +4,14 @@
  * 上游 = AstroZi `packages/bazi-core/src/chart/{branchRelations,supplementalBranchRelations,
  * stemRelations}.ts` @ commit b2d482e6048234c9f7c70619ce795516f1a75ef1。
  * 下面的 `UPSTREAM_TABLES` 是那三份文件里关系常量的逐字抄录（出处标在每张表上），
- * 抄录本身由 `bun run check:upstream-manifest` 的 sha256 校验兜底。
+ * 抄录在 #302 退役上游登记前由其逐文件 sha256 校验核对过；本仓已是上游，抄录随之冻结。
  *
  * 契约：本仓的关系表与上游只允许在 `INTENTIONAL_DIFFERENCES` 列出的地方不同。
  * 多一处没登记的差异、或少一处登记了的差异，都让测试失败。测试不跑上游仓库，
  * 因此在没有 AstroZi checkout、没有 FA_ASTROZI_ROOT 的环境下同样成立。
  */
 
-import { BRANCHES, STEMS, type BranchName, type StemName, STEM_YIN_YANG, BRANCH_YIN_YANG, ELEMENT_GENERATES, ELEMENT_CONTROLS } from "@iching/core";
+import { BRANCHES, STEMS, type BranchName, type StemName, STEM_YIN_YANG, BRANCH_YIN_YANG, ELEMENT_GENERATES, ELEMENT_CONTROLS, ELEMENT_IMAGERY } from "@iching/core";
 import { describe, expect, test } from "vitest";
 import { getKongWang } from "../algorithms/kong-wang.ts";
 
@@ -467,6 +467,8 @@ const FACT_TABLE_UPSTREAM: Record<string, Table> = {
     generates: { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" },
     controls: { 木: "土", 火: "金", 土: "水", 金: "木", 水: "火" },
   },
+  // 上游 factor-adapter.ts 的喜用方位表没有出处、口径不同，不算对应物
+  elementImagery: null,
   // 上游没有反生反克表
   fiveElementReverse: null,
   // 上游没有旺相休囚死表
@@ -489,6 +491,9 @@ function localFactTables(): Record<string, Table> {
       generates: { ...ELEMENT_GENERATES },
       controls: { ...ELEMENT_CONTROLS },
     },
+    elementImagery: Object.fromEntries(
+      Object.entries(ELEMENT_IMAGERY).map(([element, row]) => [element, [row.direction, row.season, row.occupations.join("、")]]),
+    ),
     fiveElementReverse: {
       entries: tables.REVERSE_CYCLE_ENTRIES.map((entry) => [
         entry.kind,

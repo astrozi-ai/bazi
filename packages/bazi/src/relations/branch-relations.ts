@@ -9,7 +9,7 @@
  *
  * 抽取自 AstroZi `packages/bazi-core/src/chart/branchRelations.ts`
  * @ commit b2d482e6048234c9f7c70619ce795516f1a75ef1，改写点见
- * `engine/upstream-manifest.json` 与 `./upstream-diff.test.ts`。
+ * `./upstream-diff.test.ts`。
  */
 
 import { type BranchName, type ElementName, type StemName, STEM_ELEMENTS } from "@iching/core";
