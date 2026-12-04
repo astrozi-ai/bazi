@@ -11,18 +11,20 @@
  *     （author_guidance: AstroZi, 2026-12-03，#453 裁定一）。`sourceRef` 是这条裁定，`quote` 是原局查表的原文。
  * `tableRef` 是查表本身的出处。与原局目录同名的条目直接复用原局查法（`./shensha.ts` 的 `targets`），
  * 不另抄表；岁运独有的条目查表与岁运出处同在一段原文。起查柱不变，目标换成大运、流年的干支。
- * 原局只看日柱整柱、要三干齐见的神煞（`LUCK_NOT_APPLICABLE`）落不到一根岁运柱上，不套。
+ * 原局只看日柱整柱、要三干齐见、要整柱干支相见的神煞（`LUCK_NOT_APPLICABLE`）岁运目录收不下，不套。
  *
  * 三种状态与原局目录一致：`sourced` 进默认查询；`contested` 并列查法、要指名；`unresolved` 无查法。
  * 「行年」按流年读：卷三论驿马同段「小运及行年合驿马」，例作「小运及太岁至亥」。小运不在本表。
  * 只出「哪柱带哪个神煞」，不出吉凶断语。
  */
-import type { BranchName, ElementName, StemName, TableSourceRef } from "@iching/core";
-import { NAYIN_ELEMENTS, NAYIN_TABLE } from "../chart/constants.ts";
+import type { BranchName, TableSourceRef } from "@iching/core";
 import {
   defaultMethodsOf,
   getShenShaEntry,
   isForwardOf,
+  NAYIN_CHANGSHENG,
+  NAYIN_SHENG,
+  nayinElementOf,
   SHEN_SHA_CATALOG,
   type ShenShaChart,
   type ShenShaEntry,
@@ -31,6 +33,8 @@ import {
   type ShenShaPillar,
   type ShenShaStatus,
   type ShenShaTarget,
+  WIKI_DOCUMENTS,
+  WIKI_EXCERPT,
 } from "./shensha.ts";
 
 /** 岁运柱：大运（DY）、流年（LN）。 */
@@ -86,7 +90,14 @@ const SMTH_DOCUMENT = "《三命通会》（作者 2026-12-01 附件全文，按
 const SMTH_DIR = "docs/sources/sanming-tonghui";
 const NO_UPSTREAM = "AstroZi 与公开 bazi 旧神煞表的岁运口径都没有出处（#453 补充），只当线索；本条按《三命通会》原文建。";
 
-type LuckRef = Pick<LuckShenShaMethod, "sourceRef" | "sourceFile" | "quote">;
+export type LuckRef = Pick<LuckShenShaMethod, "sourceRef" | "sourceFile" | "quote">;
+
+const WIKI_UPSTREAM = "AstroZi 与公开 bazi 旧神煞表的岁运口径都没有出处（#453 补充），只当线索；本条按钉住的维基文库原文建。";
+
+/** 维基文库固定修订摘录（`WIKI_EXCERPT`，#453 校对裁定）。 */
+function wiki(document: keyof typeof WIKI_DOCUMENTS, locator: string, note: string, quote: readonly string[]): LuckRef {
+  return { sourceFile: WIKI_EXCERPT, quote, sourceRef: { document: WIKI_DOCUMENTS[document], locator, note, upstream: { kind: "no_upstream", reason: WIKI_UPSTREAM } } };
+}
 
 function smth(file: string, locator: string, note: string, quote: readonly string[]): LuckRef {
   return {
@@ -134,15 +145,17 @@ function guidanceRef(locator: string, note: string): TableSourceRef {
   return { document: RULING_ONE, locator, note, upstream: { kind: "no_upstream", reason: NO_UPSTREAM } };
 }
 
-/** 十二宫一太岁这一组与勾绞：大运也论，出处是作者按《渊海子平》论大运的裁定。 */
-const YUANHAI_DAYUN = guidanceRef(
+/** 十二宫一太岁这一组与勾绞：大运也论，出处是《渊海子平》论大运（作者按此裁定）。 */
+const YUANHAI_DAYUN = wiki(
+  "渊海子平",
   "#453 校对裁定二：《渊海子平》论大运",
-  "作者 2026-12-03 裁定按《渊海子平》：论大运一段把勾绞、丧门、吊客、病、死、官符、白虎并列为推大运的诸煞，大运也论。《渊海子平》（维基文库本，版本不明）未钉进仓库，只注书名章节；quote 是查表原文（《三命通会》）。同句「孤害」所指不明，孤辰寡宿不随之加大运。",
+  "论大运一段把勾绞、丧门、吊客、病、死、官符、白虎并列为推大运的诸煞；作者 2026-12-03 裁定按此大运也论（author_guidance: AstroZi, 2026-12-03）。查表仍按《三命通会》（tableRef）。同句「孤害」所指不明，孤辰寡宿不随之加大运。",
+  ["更兼孤害、空亡、勾绞、丧门、吊客、宅墓、病、死、官符、白虎诸杀推之，其验如神。"],
 );
 
-/** 流年那条之外再出一条只论大运的同表查法，出处是 #453 校对裁定二。 */
+/** 流年那条之外再出一条只论大运的同表查法：查表出处不变，岁运出处换成 #453 校对裁定二。 */
 function withDayun(method: LuckShenShaMethod): LuckShenShaMethod[] {
-  return [method, { ...method, id: `${method.id}:dayun`, applies: DY, sourceRef: YUANHAI_DAYUN }];
+  return [method, { ...method, id: `${method.id}:dayun`, applies: DY, ...YUANHAI_DAYUN }];
 }
 
 const XINGNIAN = "「行年」按流年读（卷三论驿马「小运及行年合驿马」例作「小运及太岁至亥」）。";
@@ -168,45 +181,29 @@ const GUANFU = smth(
 const GROUP_DAYUN = "大运按《渊海子平》论大运也论（#453 校对裁定二，出处见 `:dayun` 查法）。";
 const GROUP_COLUMNS = `流年按《三命通会》；${GROUP_DAYUN}`;
 
-/** 纳音五行长生位：卷一「土生申…水生申…火生寅…金生巳…木生亥」（土随水）。胎在长生后十位，即前两位。 */
-const NAYIN_CHANGSHENG: Readonly<Record<ElementName, BranchName>> = { 木: "亥", 火: "寅", 土: "申", 金: "巳", 水: "申" };
-
-function nayinElementOf(stem: StemName, branch: BranchName): ElementName {
-  const element = NAYIN_ELEMENTS[NAYIN_TABLE[`${stem}${branch}`] ?? ""];
-  if (element === undefined) throw new Error(`SHEN_SHA_LUCK_NAYIN: ${stem}${branch} 查不到纳音五行`);
-  return element;
-}
-
-const BAIHU_SUIHOU = guidanceRef(
+const BAIHU_SUIHOU = wiki(
+  "协纪卷三",
   "#453 校对裁定四：《协纪辨方书》卷三（白虎，引《人元秘枢经》「常居岁后四辰」）",
-  "岁后四辰即十二宫一太岁的第九宫（年支前八位）；按 #453 校对裁定一从生年支数，与丧门、官符同一框架。《协纪辨方书》未钉进仓库，只注书名卷次；quote 是钉住的十二宫一太岁歌。",
+  "岁后四辰即年支前八位（十二宫一太岁的第九宫）；按 #453 校对裁定一从生年支数，与丧门、官符同一框架。原文是方位神煞，三说并列按 author_guidance: AstroZi, 2026-12-03。",
+  ["白虎者歲中凶神也常居歲後四辰"],
 );
-const BAIHU_ZAISHA = guidanceRef(
+const BAIHU_ZAISHA = wiki(
+  "三命通会卷三",
   "#453 校对裁定四：《三命通会》四库本卷三·论灾煞题下小注（「一名白虎煞」）",
-  "白虎同灾煞，查表即原局灾煞（年支三合冲将星，tableRef）。四库本小注作者本没有，未钉进仓库，只注书名章节。",
+  "白虎同灾煞，查表即原局灾煞（年支三合冲将星，tableRef）。这条小注作者本没有；小注又说「申子辰全遇午方是白虎」，四柱全会三合的条件不建，只按灾煞查。三说并列按 author_guidance: AstroZi, 2026-12-03。",
+  ["一名白虎煞余見申子辰全遇午方是白虎與災煞微不同"],
 );
-const BAIHU_TAISHEN = guidanceRef(
+const BAIHU_TAISHEN = wiki(
+  "三命通会卷三",
   "#453 校对裁定四：《三命通会》四库本卷三·子午卯酉四宫互换神煞小注（「白虎煞即五行胎神」）",
-  "以年柱纳音五行的胎位为白虎（小注例「庚申庚寅之木见癸酉日时」：木胎在酉）；例句没说以哪柱起查，按年柱。胎位按卷一纳音长生（土随水）。四库本这节作者本缺，未钉进仓库，只注书名章节。",
+  "以年柱纳音五行的胎位为白虎（小注例「庚申庚寅之木见癸酉日时」：木胎在酉）；例句没说以哪柱起查，按年柱。胎位按卷一纳音长生（土随水，tableRef）。这节作者本缺。三说并列按 author_guidance: AstroZi, 2026-12-03。",
+  ["白虎煞即五行胎神是也如庚申庚寅之木見癸酉日時之類", "白虎胎神氣象豪"],
 );
-const TAISUI_SONG = smth(
-  "juan03/023-总论诸神煞.txt",
-  "卷三·总论诸神煞（十二宫一太岁歌）",
-  "十二宫一太岁：生年支为第一宫顺数，三丧、五官、六死、十一吊、十二病。歌里没有白虎；第九宫为白虎出自《协纪辨方书》（见 sourceRef）。",
-  ["五官六死十二病，三丧十一吊来临"],
-);
-const NAYIN_SHENG = smth("juan01/006-释六十甲子性质吉凶.txt", "卷一·释六十甲子性质吉凶", "纳音五行长生：土、水生申，火生寅，金生巳，木生亥。", [
-  "土生申而不生于庚申",
-  "水生申而不生于戊申",
-  "火生寅而不生于甲寅",
-  "金生巳而不生于乙巳",
-  "木生亥而不生辛亥",
-]);
 
 const BAIHU: readonly LuckShenShaMethod[] = [
-  { ...byYear("suihou4", BOTH, TAISUI_SONG, yearShift(8)), sourceRef: BAIHU_SUIHOU },
-  ...defaultMethodsOf(getShenShaEntry("灾煞")).map((method) => ({ ...luckOf("白虎", method, BOTH, { sourceFile: method.sourceFile, quote: method.quote, sourceRef: BAIHU_ZAISHA }), id: `zaisha:${method.id}` })),
-  { ...byYear("taishen:Y", BOTH, NAYIN_SHENG, (chart) => [shiftBranch(NAYIN_CHANGSHENG[nayinElementOf(chart.Y.stem, chart.Y.branch)], -2)]), sourceRef: BAIHU_TAISHEN },
+  byYear("suihou4", BOTH, BAIHU_SUIHOU, yearShift(8)),
+  ...defaultMethodsOf(getShenShaEntry("灾煞")).map((method) => ({ ...luckOf("白虎", method, BOTH, BAIHU_ZAISHA), id: `zaisha:${method.id}` })),
+  { ...byYear("taishen:Y", BOTH, NAYIN_SHENG, (chart) => [shiftBranch(NAYIN_CHANGSHENG[nayinElementOf(chart.Y.stem, chart.Y.branch)], -2)]), ...BAIHU_TAISHEN },
 ];
 
 /** 原文明说岁运也论的条目，按原文只论原文说的岁运柱。 */
@@ -234,15 +231,17 @@ const EXPLICIT: readonly LuckShenShaEntry[] = [
   { name: "官符", status: "sourced", note: `年支前四位（歌「五官」第五宫）。正文「太岁前五辰」与歌差一位，按作者裁定取歌（#453 裁定二）。${GROUP_COLUMNS}`, methods: withDayun(byYear("year-branch", LN, GUANFU, yearShift(4))) },
   { name: "勾", status: "sourced", note: `年支前后三位，分阳男阴女，需性别。${GROUP_COLUMNS}`, methods: withDayun(byYear("year-branch", LN, GOU_JIAO, (chart) => [shiftBranch(chart.Y.branch, isForwardOf(chart, "勾绞") ? 3 : -3)])) },
   { name: "绞", status: "sourced", note: `年支前后三位，与勾相对，分阳男阴女，需性别。${GROUP_COLUMNS}`, methods: withDayun(byYear("year-branch", LN, GOU_JIAO, (chart) => [shiftBranch(chart.Y.branch, isForwardOf(chart, "勾绞") ? -3 : 3)])) },
-  { name: "白虎", status: "contested", methods: BAIHU, note: "作者 2026-12-01 定白虎归岁运（#442 裁定七）；2026-12-03 定三说并列、不定默认（#453 校对裁定四），要指名查法。三说：岁后四辰（`suihou4`，《协纪辨方书》卷三）、同灾煞（`zaisha:sanhe:Y`，四库本《三命通会》卷三论灾煞小注）、五行胎神（`taishen:Y`，四库本卷三子午卯酉四宫小注）。三处原文都未钉进仓库，只注书名章节。大运、流年都论按《渊海子平》（#453 校对裁定二）。" },
+  { name: "白虎", status: "contested", methods: BAIHU, note: "作者 2026-12-01 定白虎归岁运（#442 裁定七）；2026-12-03 定三说并列、不定默认（#453 校对裁定四），要指名查法。三说：岁后四辰（`suihou4`，《协纪辨方书》卷三）、同灾煞（`zaisha:sanhe:Y`，四库本《三命通会》卷三论灾煞小注）、五行胎神（`taishen:Y`，四库本卷三子午卯酉四宫小注）。三处原文钉在维基文库摘录（`docs/sources/shensha-wikisource-excerpt-20261203.txt`）。大运、流年都论按《渊海子平》（#453 校对裁定二）。" },
 ];
 
-/** 原局 `sourced` 神煞里落不到一根岁运柱上的：只看日柱整柱，或要四柱三干齐见。 */
+/** 原局 `sourced` 神煞里岁运目录收不下的：只看日柱整柱、要四柱三干齐见，或要整柱干支相见。 */
 export const LUCK_NOT_APPLICABLE: Readonly<Record<string, string>> = {
   天赦: "只看日柱整柱（春戊寅等）。",
   十恶大败: "只看日柱整柱，原文「当以日上见之为是，其余不论」。",
   魁罡: "原文成格「须日位」；卷六日贵、日德两格下说「运遇魁罡」「运至魁罡」为忌，是那两格的断语，不作通用岁运神煞。",
   三奇: "要四柱天干三干齐见，不是一根柱的事。",
+  学堂: "要整柱相见（地支在纳音长生位、且该柱纳音同五行，如金命见辛巳）；岁运目录按干或支单独命中，收不下整柱条件。",
+  词馆: "要整柱相见（地支在纳音临官位、且该柱纳音同五行，如金命见壬申）；岁运目录按干或支单独命中，收不下整柱条件。",
 };
 
 /**
