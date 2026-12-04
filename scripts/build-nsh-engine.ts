@@ -1,14 +1,25 @@
-// Bundles @iching/bazi (with tyme4ts and zod) into one ESM file for NSH apps and the NSH UI
-// packages, which import only relative files, and emits its declarations next to it. The output is a build
-// product (git-ignored): the package source stays the only authority.
-import { rmSync } from "node:fs";
+// Bundles what NSH apps and the NSH UI packages read, which import only relative files, into one ESM file
+// with its declarations next to it: @iching/bazi (with tyme4ts and zod) at the top level, its `./view` entry as
+// `view`, and the birth-input calendar of @iching/core as `calendar`. The output is a build product
+// (git-ignored): the package sources stay the only authority.
+import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 const out = join(root, "packages/bazi/nsh");
-const entry = join(root, "packages/bazi/src/index.ts");
+const entry = join(out, "entry.ts");
 
 rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+await Bun.write(
+  entry,
+  [
+    'export * from "../src/index.ts";',
+    'export * as view from "../src/view/index.ts";',
+    'export * as calendar from "@iching/core/calendar";',
+    "",
+  ].join("\n"),
+);
 
 const built = await Bun.build({ entrypoints: [entry], outdir: out, naming: "iching-bazi.js", format: "esm", target: "browser" });
 if (!built.success) {
@@ -23,5 +34,14 @@ const tsc = Bun.spawnSync(
 );
 if (tsc.exitCode !== 0) throw new Error("emitting @iching/bazi declarations failed");
 
-await Bun.write(join(out, "iching-bazi.d.ts"), 'export * from "./types/index";\n');
+rmSync(entry);
+await Bun.write(
+  join(out, "iching-bazi.d.ts"),
+  [
+    'export * from "./types/index";',
+    'export * as view from "./types/view/index";',
+    'export * as calendar from "@iching/core/calendar";',
+    "",
+  ].join("\n"),
+);
 console.log(`nsh engine: ${join(out, "iching-bazi.js")}`);

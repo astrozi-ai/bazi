@@ -4,7 +4,7 @@ import type { Accessor } from "nsh";
 import { signal, Text, View } from "nsh";
 import { Input, Select } from "nsh/base";
 import { type BirthForm, type Gender, monthKey, monthsFor, parseMoment, selectedMonth, YEAR_RANGE } from "./birth-form";
-import { shichenOf } from "./engine";
+import { calendar } from "./engine";
 import { ChoicePair, NumberColumn, SwitchRow } from "../../ui/src/Fields";
 
 const GENDERS = [
@@ -59,7 +59,7 @@ export function DesktopBirthForm(props: {
   };
   const hourHint = () => {
     const hour = props.form().hour;
-    return hour === null ? "" : shichenOf(hour);
+    return hour === null ? "" : calendar.shichenOf(hour);
   };
   return (
     <>

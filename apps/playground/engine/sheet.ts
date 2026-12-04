@@ -1,21 +1,28 @@
-// input → tyme4ts → chart engine → 排盘 view, cached by the normalised input.
-import {
-  type BirthInput,
-  ChartUtils,
-  lunarLabelOf,
-  paipan,
-  toChartInput,
-} from "../../../packages/bazi/nsh/iching-bazi";
+// input → @iching/core calendar → chart engine → 排盘 view, cached by the normalised input.
+import { BasicChartCalculator, calendar, view } from "../../../packages/bazi/nsh/iching-bazi";
 
-type ChartCalculationInput = ReturnType<typeof toChartInput>;
+type BirthInput = calendar.BirthInput;
+type ChartCalculationInput = Parameters<BasicChartCalculator["calculateBasicChart"]>[0];
+
+/**
+ * How every chart here is cast (see `CONVENTION_LINE`): the clock read at a fixed UTC+8 with no daylight
+ * saving, the day changing at 子初 (23:00), no true solar time. The view wants all twelve engine 大运.
+ */
+const CONVENTIONS = {
+  utcOffsetMinutes: 480,
+  standardOffsetMinutes: 480,
+  dayBoundaryRule: "zi-hour-23",
+  trueSolarTimePolicy: "none",
+} as const;
+const MAJOR_PERIOD_COUNT = 12;
 
 /** One computed chart: the Gregorian moment the engine used, its lunar reading and the 7 × 13 view. */
 export interface Sheet {
   input: BirthInput;
   moment: ChartCalculationInput;
-  lunar: ReturnType<typeof lunarLabelOf>;
+  lunar: ReturnType<typeof calendar.lunarLabelOf>;
   pillars: string;
-  view: paipan.BaziPaipanView;
+  view: view.BaziPaipanView;
 }
 
 /** "Today" for the default selected year and the active 流月 cell. */
@@ -34,14 +41,20 @@ function keyOf(moment: ChartCalculationInput, reference: Reference): string {
 }
 
 async function compute(input: BirthInput, moment: ChartCalculationInput, reference: Reference): Promise<Sheet> {
-  const chart = await ChartUtils.calculateFullChart(moment);
+  const chart = await new BasicChartCalculator().calculateBasicChart(moment, {
+    includeTenGods: true,
+    includeMajorPeriods: true,
+    includeNaYin: true,
+    validateInput: true,
+    majorPeriodCount: MAJOR_PERIOD_COUNT,
+  });
   const { year, month, day, hour } = chart.fourPillars;
   return {
     input,
     moment,
-    lunar: lunarLabelOf(moment),
+    lunar: calendar.lunarLabelOf(moment),
     pillars: [year, month, day, hour].map((pillar) => `${pillar.stem}${pillar.branch}`).join(" "),
-    view: paipan.buildBaziPaipanView(chart, { referenceYear: reference.year, referenceMonth: reference.month }),
+    view: view.buildBaziPaipanView(chart, { referenceYear: reference.year, referenceMonth: reference.month }),
   };
 }
 
@@ -50,7 +63,7 @@ async function compute(input: BirthInput, moment: ChartCalculationInput, referen
  * cannot be converted throws `BirthInputError` before anything is computed or cached.
  */
 export function loadSheet(input: BirthInput, reference: Reference): Promise<Sheet> {
-  const moment = toChartInput(input);
+  const moment: ChartCalculationInput = { ...calendar.toGregorianBirth(input), ...CONVENTIONS };
   const key = keyOf(moment, reference);
   const cached = cache.get(key);
   if (cached) return cached;

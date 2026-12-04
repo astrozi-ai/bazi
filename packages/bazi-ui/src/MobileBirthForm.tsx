@@ -3,7 +3,7 @@ import type { Accessor } from "nsh";
 import { View } from "nsh";
 import { type BirthForm, type Gender, monthKey, monthsFor, selectedMonth, YEAR_RANGE } from "./birth-form";
 import { pad2 } from "./elements";
-import { shichenOf } from "./engine";
+import { calendar } from "./engine";
 import { ChoicePair, SwitchRow } from "../../ui/src/Fields";
 import { Wheel, type WheelItem } from "../../ui/src/Wheel";
 
@@ -18,7 +18,7 @@ const YEARS: WheelItem[] = Array.from({ length: YEAR_RANGE.to - YEAR_RANGE.from 
 });
 const HOURS: WheelItem[] = Array.from({ length: 24 }, (_, hour) => ({
   key: String(hour),
-  label: `${pad2(hour)}${shichenOf(hour).slice(0, 1)}`,
+  label: `${pad2(hour)}${calendar.shichenOf(hour).slice(0, 1)}`,
 }));
 const MINUTES: WheelItem[] = Array.from({ length: 60 }, (_, minute) => ({ key: String(minute), label: pad2(minute) }));
 

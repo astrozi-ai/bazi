@@ -1,5 +1,8 @@
 // The birth form both layouts edit: one model, one set of rules; only the way it is entered differs.
-import { type BirthInput, type CalendarMonth, monthsOf } from "./engine";
+import { calendar } from "./engine";
+
+type BirthInput = calendar.BirthInput;
+type CalendarMonth = calendar.CalendarMonth;
 
 export type Gender = BirthInput["gender"];
 
@@ -33,7 +36,7 @@ export const START_FORM: BirthForm = {
 /** The months the form offers for its year and calendar (from tyme4ts), or none until a year is set. */
 export function monthsFor(form: BirthForm): CalendarMonth[] {
   if (form.year === null || form.year < YEAR_RANGE.from || form.year > YEAR_RANGE.to) return [];
-  return monthsOf(form.lunar ? "chinese-lunar" : "gregorian", form.year);
+  return calendar.monthsOf(form.lunar ? "chinese-lunar" : "gregorian", form.year);
 }
 
 /** A month's key in a list: `4` or `4L` for 闰四月. */
@@ -70,6 +73,7 @@ export function birthInputOf(form: BirthForm): BirthInput | null {
     day,
     hour,
     minute,
+    second: 0,
     isLeapMonth: form.lunar && form.isLeapMonth,
     gender: form.gender,
   };
