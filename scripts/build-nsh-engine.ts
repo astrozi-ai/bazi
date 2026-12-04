@@ -4,7 +4,7 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dirname, "..");
 const out = join(root, "packages/bazi/nsh");
 const entry = join(root, "packages/bazi/src/index.ts");
 
@@ -16,29 +16,9 @@ if (!built.success) {
   throw new Error("bundling @iching/bazi failed");
 }
 
+// Declarations come from the package's own build config, so the NSH bundle and the npm build agree.
 const tsc = Bun.spawnSync(
-  [
-    "bunx",
-    "tsc",
-    entry,
-    "--declaration",
-    "--emitDeclarationOnly",
-    "--outDir",
-    join(out, "types"),
-    "--rootDir",
-    join(root, "packages/bazi/src"),
-    "--module",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--target",
-    "es2022",
-    "--strict",
-    "--skipLibCheck",
-    "--resolveJsonModule",
-    "--types",
-    "bun",
-  ],
+  ["bunx", "tsc", "-p", join(root, "packages/bazi/tsconfig.build.json"), "--emitDeclarationOnly", "--outDir", join(out, "types")],
   { cwd: root, stdout: "inherit", stderr: "inherit" },
 );
 if (tsc.exitCode !== 0) throw new Error("emitting @iching/bazi declarations failed");
