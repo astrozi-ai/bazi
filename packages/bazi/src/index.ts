@@ -4,8 +4,8 @@
  * Owns the extracted排盘事实层, the single relation authority, and the
  * ChartSnapshot projection. Must never import `@fa/kernel` (was `@fa/bazi-engine`) or any
  * `@fa/school-*` package; `scripts/check-engine-boundaries.ts` enforces that
- * direction. Upstream lineage for every extracted file lives in
- * `engine/upstream-manifest.json`.
+ * direction. Extraction lineage from AstroZi is summarized in docs/spec.md;
+ * this package is now the upstream.
  */
 export const BAZI_CORE_PACKAGE = "@iching/bazi" as const;
 

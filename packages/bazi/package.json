@@ -1,6 +1,6 @@
 {
   "name": "@iching/bazi",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "BaZi (Four Pillars of Destiny / 八字排盘) chart facts: four pillars, hidden stems, ten gods, 纳音, 长生, 旬空, relations (刑冲合害穿破), 神煞, luck periods and the 7 × 13 paipan view.",
   "keywords": [
     "bazi",
@@ -46,7 +46,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@iching/core": "0.4.0"
+    "@iching/core": "0.5.0"
   },
   "peerDependencies": {
     "zod": "^4.6.0"
