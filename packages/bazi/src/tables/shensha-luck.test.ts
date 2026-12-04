@@ -7,7 +7,7 @@
  */
 import { BRANCHES, type BranchName, type StemName } from "@iching/core";
 import { describe, expect, test } from "vitest";
-import { SHEN_SHA_CATALOG, SHEN_SHA_PILLARS, type ShenShaChart } from "./shensha.ts";
+import { SHEN_SHA_CATALOG, SHEN_SHA_PILLARS, type ShenShaChart, WIKI_EXCERPT } from "./shensha.ts";
 import {
   getLuckShenShaEntry,
   getLuckShenShaHits,
@@ -40,8 +40,8 @@ describe("目录", () => {
     const by = (status: string) => LUCK_SHEN_SHA_CATALOG.filter((entry) => entry.status === status).map((entry) => entry.name);
     expect(by("sourced")).toEqual([
       "禄神", "羊刃", "阴刃", "天乙贵人", "金舆", "驿马", "将星", "华盖", "咸池", "桃花", "劫煞", "亡神", "灾煞",
-      "孤辰", "寡宿", "元辰", "天罗", "地网", "月德贵人", "月德合", "天德贵人", "德秀（德）", "德秀（秀）",
-      "丧门", "吊客", "病符", "死符", "官符", "勾", "绞",
+      "孤辰", "寡宿", "元辰", "天罗", "地网", "月德贵人", "月德合", "天德贵人", "天德合", "德秀（德）", "德秀（秀）",
+      "太极贵人", "文昌贵人", "红艳", "丧门", "吊客", "病符", "死符", "官符", "勾", "绞",
     ]);
     expect(by("contested")).toEqual(["白虎"]);
     expect(by("unresolved")).toEqual([]);
@@ -118,6 +118,19 @@ describe("目录", () => {
       });
     }
   });
+
+  test("Given 校对裁定二、四引的书外原文 When 看岁运出处 Then 摘句钉在维基文库摘录，查表出处不变", () => {
+    const cited: readonly (readonly [string, string])[] = [
+      ...["丧门", "吊客", "病符", "死符", "官符", "勾", "绞"].map((name) => [name, "year-branch:dayun"] as const),
+      ["白虎", "suihou4"],
+      ["白虎", "zaisha:sanhe:Y"],
+      ["白虎", "taishen:Y"],
+    ];
+    for (const [name, id] of cited) {
+      const method = getLuckShenShaEntry(name).methods.find((candidate) => candidate.id === id);
+      expect({ name, id, sourceFile: method?.sourceFile, ownTable: method?.tableRef === method?.sourceRef }).toEqual({ name, id, sourceFile: WIKI_EXCERPT, ownTable: id === "suihou4" });
+    }
+  });
 });
 
 describe("Given 甲子年阳男（日柱戊辰）", () => {
@@ -129,19 +142,19 @@ describe("Given 甲子年阳男（日柱戊辰）", () => {
     expect(names(JIAZI_MALE, "DY", "甲寅")).toEqual(["驿马", "丧门"]);
   });
 
-  test("When 大运、流年见未 Then 天乙贵人（甲、戊贵在丑未）、金舆（戊禄巳前二辰）、元辰（阳男冲前一位）都论", () => {
-    expect(names(JIAZI_MALE, "DY", "乙未")).toEqual(["天乙贵人", "金舆", "元辰"]);
-    expect(names(JIAZI_MALE, "LN", "乙未")).toEqual(["天乙贵人", "金舆", "元辰"]);
+  test("When 大运、流年见未 Then 天乙贵人（甲、戊贵在丑未）、金舆（戊禄巳前二辰）、元辰（阳男冲前一位）、太极（戊日辰戌丑未）都论", () => {
+    expect(names(JIAZI_MALE, "DY", "乙未")).toEqual(["天乙贵人", "金舆", "元辰", "太极贵人"]);
+    expect(names(JIAZI_MALE, "LN", "乙未")).toEqual(["天乙贵人", "金舆", "元辰", "太极贵人"]);
   });
 
-  test("When 见巳 Then 禄神（戊禄巳）、劫煞（申子辰劫在巳）、死符（年支前五位）两列都论；大运另有地网（只论行运）", () => {
-    expect(names(JIAZI_MALE, "DY", "己巳")).toEqual(["禄神", "劫煞", "地网", "死符"]);
-    expect(names(JIAZI_MALE, "LN", "己巳")).toEqual(["禄神", "劫煞", "死符"]);
+  test("When 见巳 Then 禄神（戊禄巳）、劫煞（申子辰劫在巳）、文昌（甲人蛇口）、死符（年支前五位）两列都论；大运另有地网（只论行运）", () => {
+    expect(names(JIAZI_MALE, "DY", "己巳")).toEqual(["禄神", "劫煞", "地网", "文昌贵人", "死符"]);
+    expect(names(JIAZI_MALE, "LN", "己巳")).toEqual(["禄神", "劫煞", "文昌贵人", "死符"]);
   });
 
-  test("When 见丙午 Then 地支午带羊刃、灾煞，天干丙带月德、德（寅月）", () => {
+  test("When 见丙午 Then 地支午带羊刃、灾煞、太极（甲年子午）、红艳（甲逢午），天干丙带月德、德（寅月）", () => {
     const hits = getLuckShenShaHits(JIAZI_MALE, { column: "DY", ganZhi: { stem: "丙", branch: "午" } });
-    expect(hits.map((hit) => `${hit.name}:${hit.on}`)).toEqual(["羊刃:branch", "灾煞:branch", "月德贵人:stem", "德秀（德）:stem"]);
+    expect(hits.map((hit) => `${hit.name}:${hit.on}`)).toEqual(["羊刃:branch", "灾煞:branch", "月德贵人:stem", "德秀（德）:stem", "太极贵人:branch", "红艳:branch"]);
   });
 
   test("When 逐支看流年 Then 吊客戌、病符亥、勾卯、绞酉（与卷三论勾绞的甲子例一致）", () => {
@@ -152,9 +165,9 @@ describe("Given 甲子年阳男（日柱戊辰）", () => {
     expect(branchOf("寡宿", "year-branch", JIAZI_MALE)).toEqual(["戌"]);
   });
 
-  test("When 大运见戌 Then 报吊客（大运也论），不报寡宿（只论流年）", () => {
-    expect(names(JIAZI_MALE, "DY", "甲戌")).toEqual(["吊客"]);
-    expect(names(JIAZI_MALE, "LN", "甲戌")).toEqual(["寡宿", "吊客"]);
+  test("When 大运见戌 Then 报吊客（大运也论），不报寡宿（只论流年）；太极（戊日辰戌丑未）两列都论", () => {
+    expect(names(JIAZI_MALE, "DY", "甲戌")).toEqual(["太极贵人", "吊客"]);
+    expect(names(JIAZI_MALE, "LN", "甲戌")).toEqual(["寡宿", "太极贵人", "吊客"]);
   });
 
   test("When 逐支看流年官符 Then 按歌诀第五宫落辰（年支前四位），不是正文前五辰的巳", () => {
@@ -202,6 +215,6 @@ describe("Given 阴阳男女", () => {
     const c = chart("甲子 丙寅 戊辰 庚申");
     expect(() => names(c, "LN", "乙未")).toThrow("SHEN_SHA_NEEDS_GENDER");
     const hits = getLuckShenShaHits(c, { column: "LN", ganZhi: { stem: "乙", branch: "未" } }, { skipGenderDependent: true });
-    expect(hits.map((hit) => `${hit.name}:${hit.method}`)).toEqual(["天乙贵人:year-stem", "天乙贵人:day-stem", "金舆:day-stem"]);
+    expect(hits.map((hit) => `${hit.name}:${hit.method}`)).toEqual(["天乙贵人:year-stem", "天乙贵人:day-stem", "金舆:day-stem", "太极贵人:day-stem"]);
   });
 });

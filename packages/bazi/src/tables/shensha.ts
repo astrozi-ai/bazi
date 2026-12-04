@@ -14,11 +14,14 @@
  *
  * 出处：《八字命稿精要》导出件（`docs/sources/bazi-minggao-jingyao-export-20260914.txt`）、
  * 《三命通会》作者附件全文按卷章拆分（`docs/sources/sanming-tonghui/`，2026-12-01），
+ * 维基文库固定修订逐字摘录（`docs/sources/shensha-wikisource-excerpt-20261203.txt`：《渊海子平》、
+ * 四库本《协纪辨方书》《三命通会》，#453、#489），
  * 以及作者裁定 author_guidance（2026-12-01 八条分歧「全按建议」，见 #442）。只出「哪柱带哪个神煞」，
  * 不出吉凶断语；岁运神煞（含白虎）另开单 #453。
  * AstroZi 旧表只当待核对清单，不是出处。
  */
-import { type BranchName, type StemName, type TableSourceRef, tableSourceRef } from "@iching/core";
+import { type BranchName, type ElementName, type StemName, type TableSourceRef, tableSourceRef } from "@iching/core";
+import { NAYIN_ELEMENTS, NAYIN_TABLE } from "../chart/constants.ts";
 import { getLuPosition, getYangRenPosition, getYinRenPosition } from "../relations/branch-relations.ts";
 import { BRANCH_CLASS_MEMBERS, type BranchClass } from "./branch-class.ts";
 
@@ -109,6 +112,30 @@ function book(locator: string, note: string, reason: string): Pick<ShenShaMethod
   return { sourceFile: BOOK_FILE, sourceRef: tableSourceRef(locator, note, { kind: "no_upstream", reason }) };
 }
 
+/** 维基文库固定修订（oldid）逐字摘录（#453 校对裁定、#489；格式同 #357）。 */
+export const WIKI_EXCERPT = "docs/sources/shensha-wikisource-excerpt-20261203.txt";
+/** 摘录文件的 SHA-256，同 `docs/sources/README.md` 所记；改摘录要同时改这里。 */
+export const WIKI_EXCERPT_SHA256 = "摘要不随公开副本附带，可按 WIKI_DOCUMENTS 所列维基文库 oldid 核对原文";
+/** 摘录里各书的版本：维基文库页与固定修订号。 */
+export const WIKI_DOCUMENTS = {
+  渊海子平: "《渊海子平》（维基文库本 oldid=2593607；页标 No source，所据版本不明）",
+  协纪卷三: "《钦定协纪辨方书》（四库全书本，维基文库卷三 oldid=787338）",
+  协纪卷五: "《钦定协纪辨方书》（四库全书本，维基文库卷五 oldid=787341）",
+  三命通会卷三: "《三命通会》（四库全书本，维基文库卷三 oldid=657369）",
+} as const;
+
+function wiki(document: keyof typeof WIKI_DOCUMENTS, locator: string, note: string): Pick<ShenShaMethod, "sourceRef" | "sourceFile"> {
+  const reason = "AstroZi 旧神煞表没有任何出处，只当待核对清单；本条按钉住的维基文库原文建表。";
+  return { sourceFile: WIKI_EXCERPT, sourceRef: { document: WIKI_DOCUMENTS[document], locator, note, upstream: { kind: "no_upstream", reason } } };
+}
+
+/** 只作查表依据、不挂在某条查法上的原文（如纳音长生表）；摘句同样逐字核对（`./shensha-source.test.ts`）。 */
+export interface ShenShaTableQuote {
+  readonly sourceRef: TableSourceRef;
+  readonly sourceFile: string;
+  readonly quote: readonly string[];
+}
+
 // ---------------------------------------------------------------- 查法构件
 
 type BranchGroup = "申子辰" | "寅午戌" | "巳酉丑" | "亥卯未";
@@ -181,6 +208,37 @@ function yearAndDay(kind: "stem" | "branch", quote: readonly string[], ref: Pick
   });
 }
 
+/** 纳音五行长生位：卷一「土生申…水生申…火生寅…金生巳…木生亥」（土随水）。临官在长生后三位，胎在前两位。 */
+export const NAYIN_CHANGSHENG: Readonly<Record<ElementName, BranchName>> = { 木: "亥", 火: "寅", 土: "申", 金: "巳", 水: "申" };
+
+export const NAYIN_SHENG: ShenShaTableQuote = {
+  ...smth("juan01/006-释六十甲子性质吉凶.txt", "卷一·释六十甲子性质吉凶", "纳音五行长生：土、水生申，火生寅，金生巳，木生亥。"),
+  quote: ["土生申而不生于庚申", "水生申而不生于戊申", "火生寅而不生于甲寅", "金生巳而不生于乙巳", "木生亥而不生辛亥"],
+};
+
+/** 查表依据原文（不挂在查法上）的清单，供逐字核对。 */
+export const SHEN_SHA_TABLE_QUOTES: readonly ShenShaTableQuote[] = [NAYIN_SHENG];
+
+export function nayinElementOf(stem: StemName, branch: BranchName): ElementName {
+  const element = NAYIN_ELEMENTS[NAYIN_TABLE[`${stem}${branch}`] ?? ""];
+  if (element === undefined) throw new Error(`SHEN_SHA_NAYIN: ${stem}${branch} 查不到纳音五行`);
+  return element;
+}
+
+/**
+ * 以年柱纳音五行定位（长生后 offset 位）：别柱地支在此位、且该柱是同五行纳音的干支即命中（如金命见辛巳）。
+ * 年柱查不到纳音直接报错；别柱不是六十甲子里的干支，就不是「纳音同五行」的那一柱，不命中。
+ */
+function nayinPillar(offset: number): ShenShaMethod["hitAt"] {
+  return (chart, pos) => {
+    if (pos === "Y") return false;
+    const element = nayinElementOf(chart.Y.stem, chart.Y.branch);
+    const pillar = chart[pos];
+    const pillarNayin = NAYIN_TABLE[`${pillar.stem}${pillar.branch}`];
+    return pillar.branch === shiftBranch(NAYIN_CHANGSHENG[element], offset) && pillarNayin !== undefined && NAYIN_ELEMENTS[pillarNayin] === element;
+  };
+}
+
 /** 两支互见：`by` 柱是其一，另一支落在哪柱。 */
 function pairOf(by: ShenShaPillar, a: BranchName, b: BranchName): Targeted {
   return toTargets((chart) => (chart[by].branch === a ? [b] : chart[by].branch === b ? [a] : []));
@@ -195,6 +253,9 @@ const RULING = "author_guidance: AstroZi, 2026-12-01";
 const YD_RULED = `三合查表出《三命通会》；起查柱按 ${RULING}（#442 裁定一）：年支、日支都起查，两条都进默认。`;
 const YD2_RULED = `原文按「某人」起查，即以年为准；日柱也起查按 ${RULING}（#442 补充裁定「年日都算」），两条都进默认。`;
 const YEAR_RULED = `按 ${RULING}（#442 裁定一）只按年起查，日柱不算。`;
+/** 作者 2026-12-03 对 #489 七项「按建议」。 */
+const RULING_489 = "author_guidance: AstroZi, 2026-12-03（#489 七项按建议）";
+const YD_UNSTATED = `原文没写以年干还是日干起查；年、日都起查按 ${RULING}（#442 补充裁定「年日都算」），两条都进默认。`;
 
 function unresolved(name: string, note: string = NOT_FOUND): ShenShaEntry {
   return { name, status: "unresolved", methods: [], note };
@@ -251,6 +312,20 @@ const SEASON_DAY: Readonly<Record<BranchName, string>> = {
 const STEM_NAMES: readonly string[] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
 /** 天德当月是天干（丁壬辛…）就落干，是地支（申亥寅巳）就落支。 */
 const TIANDE_ON = (chart: ShenShaChart): ShenShaComponent => (STEM_NAMES.includes(TIANDE[chart.M.branch]) ? "stem" : "branch");
+
+/** 天德合：《协纪辨方书》卷五逐月八干，四仲月（卯午酉子）天德在四维，无合。六月「巳」按己读。 */
+const TIANDE_HE: Readonly<Record<BranchName, readonly StemName[]>> = {
+  寅: ["壬"], 卯: [], 辰: ["丁"], 巳: ["丙"], 午: [], 未: ["己"], 申: ["戊"], 酉: [], 戌: ["辛"], 亥: ["庚"], 子: [], 丑: ["乙"],
+};
+/** 太极贵人：四库本卷三论太极贵；戊己取辰戌丑未（作者 2026-12-03，#489）。 */
+const TAIJI: Readonly<Record<StemName, readonly BranchName[]>> = {
+  甲: ["子", "午"], 乙: ["子", "午"], 丙: ["卯", "酉"], 丁: ["卯", "酉"], 戊: ["辰", "戌", "丑", "未"], 己: ["辰", "戌", "丑", "未"],
+  庚: ["寅", "亥"], 辛: ["寅", "亥"], 壬: ["申", "巳"], 癸: ["申", "巳"],
+};
+/** 文昌贵人：四库本卷三「甲人蛇口乙猪頭丙狗丁龍戊向猴己午庚寅辛未貴六壬卯位癸逢牛」。 */
+const WENCHANG: Readonly<Record<StemName, BranchName>> = { 甲: "巳", 乙: "亥", 丙: "戌", 丁: "辰", 戊: "申", 己: "午", 庚: "寅", 辛: "未", 壬: "卯", 癸: "丑" };
+/** 红艳：卷三原文「甲乙逢午丙寅丁未戊子己辰庚戌辛酉壬巳癸申」，四库本与作者本同，照原文。 */
+const HONGYAN: Readonly<Record<StemName, BranchName>> = { 甲: "午", 乙: "午", 丙: "寅", 丁: "未", 戊: "子", 己: "辰", 庚: "戌", 辛: "酉", 壬: "巳", 癸: "申" };
 
 const SMTH_DE = smth("juan06/056-论印绶.txt", "卷六·论印绶（引《渊源论》）", "逐月列出天德、月德：子月天德巽、月德壬，亥月天德乙、月德甲，卯月天德坤、月德甲，寅月天德丁、月德丙，午月天德亥（又作乾）、月德丙，巳月天德辛、月德庚，酉月天德寅、月德庚，申月天德癸、月德壬，辰月天德月德俱在壬。");
 
@@ -315,7 +390,9 @@ export const SHEN_SHA_CATALOG: readonly ShenShaEntry[] = [
   { name: "天德贵人", status: "sourced", note: `逐月表由卷三、卷六拼成。卯月「坤」、子月「巽」按卷三「寅申巳亥中有乾坤艮巽」取四孟派，落申、巳（${RULING}，#442 裁定二）；未、戌、丑三月按卷三「辰未戌丑四月，天德亦同属焉」取当月月德（甲、丙、庚），辰月有卷六例证。`, methods: [
     { id: "month", by: "M", on: TIANDE_ON, quote: ["子天德在巽", "亥天德在乙", "卯月正印，天德在坤", "寅月偏印，天德在丁", "午月正印，天德在亥", "庚日生午月正印，天德在乾", "巳月偏印，天德在辛", "酉月正印，天德在寅", "申月偏印，天德在癸"], ...SMTH_DE, ...byMonth((m) => [TIANDE[m]]) },
   ] },
-  { name: "天德合", status: "contested", methods: [], note: "卷三论天月德只给前四月（正月丁与壬合、二月坤与巽合、三月壬与丁合、四月辛与丙合）「余照此」；卦位月份怎么合（如坤合巽）无法推成逐月表。等作者给全表。" },
+  { name: "天德合", status: "sourced", note: `照《协纪辨方书》卷五逐月表：寅月壬、辰月丁、巳月丙、未月己、申月戊、戌月辛、亥月庚、丑月乙；卯、午、酉、子四仲月原文「無合」。表中「六月巳」按己读（天德甲合己）。《三命通会》卷三论天月德「二月坤与巽合」的卦位合不建（${RULING_489}）。`, methods: [
+    { id: "month", by: "M", on: "stem", quote: ["正月壬三月丁四月丙六月巳七月戊九月辛十月庚十二月乙是也四仲之月天徳居四維故無合也"], ...wiki("协纪卷五", "卷五·天德合（引《历例》）", "天德合逐月：正月壬、三月丁、四月丙、六月己（原文作巳）、七月戊、九月辛、十月庚、十二月乙；四仲之月天德居四维，无合。"), ...byMonth((m) => TIANDE_HE[m]) },
+  ] },
   { name: "德秀（德）", status: "sourced", note: "以月支三合局查天干。", methods: [
     { id: "month", by: "M", on: "stem", quote: ["故寅午戌月，丙丁为德，戊癸为秀。申子辰月，壬癸戊己为德，丙辛甲己为秀。巳酉丑月，庚辛为德，乙庚为秀。亥卯未月，甲乙为德，丁壬为秀"], ...smth("juan03/011-论德秀.txt", "卷三·论德秀", "寅午戌月丙丁为德，申子辰月壬癸戊己，巳酉丑月庚辛，亥卯未月甲乙。"), ...byMonth((m) => DE[groupOf(m)]) },
   ] },
@@ -331,21 +408,28 @@ export const SHEN_SHA_CATALOG: readonly ShenShaEntry[] = [
   { name: "魁罡", status: "sourced", note: `只立《三命通会》卷六四日：庚辰、壬辰、戊戌、庚戌；戊辰不算，归日德（${RULING}，#442 裁定三）。《八字命稿精要》称戊辰为「魁罡日之一」（导出件行 535）、卷七论娼「戊辰魁罡」均不采。`, methods: [
     { id: "day:juan06", by: null, on: "pillar", quote: ["此格有四日：庚辰、壬辰、戊戌、庚戌"], ...smth("juan06/020-魁罡.txt", "卷六·魁罡", "此格有四日：庚辰、壬辰、戊戌、庚戌，须日位。"), hitAt: dayPillarIn(["庚辰", "壬辰", "戊戌", "庚戌"]) },
   ] },
-  { name: "太极贵人", status: "contested", methods: [], note: "卷三论太极贵：甲乙子午、丙丁卯酉、庚辛寅亥可读；壬癸句「先得则生，后得巳而纳」缺一字，戊己作「喜生乎申，得辰戌丑未为正库」，成不了确定的表。等作者裁定。" },
-  { name: "文昌贵人", status: "contested", methods: [], note: "卷三论太极贵附「文昌贵」诀「甲乙蛇口乙猪头，丙狗丁龙戊向猴；己午庚寅辛未贵，六壬卯位癸逢牛」，首句重出乙、缺甲；另有「文星贵」诀也有缺字。两诀互不相同，成不了确定的表。作者 2026-12-01 倾向辛干落子（#442 裁定五），但要先给出处原文，未给之前不建表。" },
-  { name: "学堂", status: "contested", methods: [], note: "卷三论学堂词馆正说以纳音长生为学堂（如金命见辛巳），另列学堂会禄、学堂会食、官星学堂等多种口径。要先定用哪一种。" },
-  { name: "词馆", status: "contested", methods: [], note: "卷三论学堂词馆正说以纳音临官为词馆（如金命见壬申），另有官贵临官口径。要先定用哪一种。" },
+  { name: "太极贵人", status: "sourced", note: `照四库本卷三论太极贵：甲乙子午、丙丁卯酉、庚辛寅亥、壬癸申巳（作者本壬癸句缺「申」，四库本作「先得申而生」）。戊己「喜生乎申，得辰戌丑未為正庫」取辰戌丑未，「生乎申」不取（${RULING_489}）。${YD_UNSTATED}`, methods: yearAndDay("stem",
+    ["甲乙木先造乎子坎水助而生後終乎午離火焚而死", "丙丁火先喜出乎震卯也後喜藏乎兌酉也", "庚辛金得寅乃金生乎艮見亥乃金廟乎乾", "壬癸水先得申而生後得巳而納", "戊己土也喜生乎申得辰戌丑未為正庫"],
+    wiki("三命通会卷三", "卷三·论太极贵", "甲乙子午、丙丁卯酉、庚辛寅亥、壬癸申巳、戊己辰戌丑未。"), (by) => byStem(by, (stem) => TAIJI[stem])) },
+  { name: "文昌贵人", status: "sourced", note: `照四库本卷三「文昌貴」诀：甲巳、乙亥、丙戌、丁辰、戊申、己午、庚寅、辛未、壬卯、癸丑。作者本首句作「甲乙蛇口」重出乙，四库本作「甲人蛇口」；作者 2026-12-01 倾向的辛落子不采，改照四库本（${RULING_489}）。同节「文星贵」诀不建。${YD2_RULED}`, methods: yearAndDay("stem",
+    ["有文昌貴甲人蛇口乙猪頭丙狗丁龍戊向猴己午庚寅辛未貴六壬卯位癸逢牛"],
+    wiki("三命通会卷三", "卷三·论太极贵（附文昌贵）", "甲人蛇口（巳）、乙猪头（亥）、丙狗（戌）、丁龙（辰）、戊向猴（申）、己午、庚寅、辛未、壬卯、癸逢牛（丑）。"), (by) => byStem(by, (stem) => [WENCHANG[stem]])) },
+  { name: "学堂", status: "sourced", note: `取卷三论学堂词馆「正位」：以年柱纳音五行（命）的长生位为学堂，别柱见该支、且该柱纳音同五行即是（金命见辛巳、木命己亥、水命甲申、土命戊申、火命丙寅；土随水）。学堂会禄、学堂会食、官星学堂等别说不建（${RULING_489}）。年柱自身不算，原文作「见」。`, methods: [
+    { id: "nayin-changsheng", by: "Y", on: "pillar", quote: ["長生乃學堂之正位如金命見辛巳金長生在巳辛巳納音又屬金是也"], ...wiki("三命通会卷三", "卷三·论学堂词馆", "长生乃学堂正位：金命见辛巳，金长生在巳，辛巳纳音又属金。纳音长生位见 `NAYIN_SHENG`（卷一）。"), hitAt: nayinPillar(0) },
+  ] },
+  { name: "词馆", status: "sourced", note: `取卷三论学堂词馆「正位」：以年柱纳音五行（命）的临官位为词馆，别柱见该支、且该柱纳音同五行即是（金命见壬申、木命庚寅、水命癸亥、土命丁亥、火命乙巳；土随水）。官贵临官等别说不建（${RULING_489}）。年柱自身不算，原文作「见」。`, methods: [
+    { id: "nayin-linguan", by: "Y", on: "pillar", quote: ["臨官乃詞館正位如金命見壬申金臨官在申壬申納音又屬金是也"], ...wiki("三命通会卷三", "卷三·论学堂词馆", "临官乃词馆正位：金命见壬申，金临官在申，壬申纳音又属金。临官在纳音长生后三位。"), hitAt: nayinPillar(3) },
+  ] },
   { name: "三奇", status: "sourced", note: `收两组：乙丙丁为天上三奇、甲戊庚为地下三奇，辛壬癸不收（${RULING}，#442 裁定六，照卷三论三奇）。三干都在四柱天干上就算，命中各干所在柱；原文「顺布为吉」、乙丙丁「似又不论顺逆」、甲戊庚「顺者为贵，逆者福慢，乱者不寿」，顺逆是断语，不在本表。`, methods: [
     { id: "tianshang", by: null, on: "stem", quote: ["乙丙丁出于贵人干德配支之妙", "三干相连而无间", "论三奇，太岁不带而月日时带着"], ...smth("juan03/006-论三奇.txt", "卷三·论三奇（天上三奇）", "乙丙丁随贵人在天，为天上三奇；四柱天干见齐乙丙丁即是，太岁不带而月日时带着也算。"), hitAt: sanQi(["乙", "丙", "丁"]) },
     { id: "dixia", by: null, on: "stem", quote: ["以甲为阳木之魁，戊为阳土之君，庚为阳金之精，地有此三物为奇", "天干年月日时顺布为吉"], ...smth("juan03/006-论三奇.txt", "卷三·论三奇（甲戊庚）", "甲戊庚地有此三物为奇；归作地下三奇按作者 2026-12-01 裁定。辛壬癸原文称「其说无据」，不收。"), hitAt: sanQi(["甲", "戊", "庚"]) },
   ] },
-  { name: "红艳", status: "contested", methods: [], note: "卷三总论原文「甲乙逢午、丙寅、丁未、戊子、己辰、庚戌、辛酉、壬巳、癸申」；「戊子」「壬巳」疑有讹字。等作者确认照原文还是改字。" },
-  unresolved("天喜", "作者 2026-12-01 定用按年支、与红鸾对宫的一派（#442 裁定八），不用卷三论天月德按季的「天喜神，春戊，夏丑，秋辰、冬未」。年支派的查法钉住的原文里没有，和红鸾一起等原文。口径注：钉住的作者本作「春戊」，维基文库四库本《三命通会》卷三论天月德作「春戌」，「戊」应是「戌」的讹字；这条原文是按季（月令）起查，不支持按年支的口径。四库本未钉进仓库。"),
+  { name: "红艳", status: "sourced", note: `照原文：甲午、乙午、丙寅、丁未、戊子、己辰、庚戌、辛酉、壬巳、癸申。四库本与作者本同作「戊子」「壬巳」，后出诸书作戊辰、壬子等，不改字（${RULING_489}）。「女命最忌之」是断语，不限女命。${YD_UNSTATED}`, methods: yearAndDay("stem",
+    ["甲乙逢午丙寅丁未戊子己辰庚戌辛酉壬巳癸申為紅艶煞女命最忌之"],
+    wiki("三命通会卷三", "卷三·桃花红艳煞", "甲乙逢午、丙寅、丁未、戊子、己辰、庚戌、辛酉、壬巳、癸申为红艳煞。"), (by) => byStem(by, (stem) => [HONGYAN[stem]])) },
+  unresolved("天喜", "作者 2026-12-01 定用按年支、与红鸾对宫的一派（#442 裁定八），不用卷三论天月德按季的「天喜神，春戊，夏丑，秋辰、冬未」。年支派的查法钉住的原文里没有，和红鸾一起等原文。口径注：钉住的作者本作「春戊」，维基文库四库本《三命通会》卷三论天月德作「春戌」，「戊」应是「戌」的讹字；这条原文是按季（月令）起查，不支持按年支的口径。四库本此句钉在 `docs/sources/shensha-wikisource-excerpt-20261203.txt`（卷三 oldid=657369）。"),
   unresolved("红鸾", "《三命通会》卷六「红鸾天印」是食神格（丙食戊而得戊戌等），不是按年支起查的红鸾星；按年支起查的红鸾原文找不到。"),
   unresolved("国印贵人", "《三命通会》卷三论正印是纳音正库（金命见乙丑等），不是国印贵人；国印贵人的查法原文找不到。"),
-  unresolved("绝夫罡"),
-  unresolved("绝妻罡"),
-  unresolved("沐浴", "沐浴是长生十二宫的一位（已由 ls 长生查询覆盖），卷二论咸池说「五行沐浴之地，名咸池」。建议不作为独立神煞，或并入咸池。"),
 ];
 
 const BY_NAME: ReadonlyMap<string, ShenShaEntry> = new Map(SHEN_SHA_CATALOG.map((entry) => [entry.name, entry]));
@@ -353,10 +437,18 @@ const BY_NAME: ReadonlyMap<string, ShenShaEntry> = new Map(SHEN_SHA_CATALOG.map(
 /** 不在原局目录、归岁运神煞的名字（作者 2026-12-01，#442 裁定七）。 */
 export const SHEN_SHA_LUCK_ONLY: readonly string[] = ["白虎"];
 
+/** 不作独立神煞、从目录删掉的名字与理由（作者 2026-12-03，#489）。 */
+export const SHEN_SHA_DROPPED: Readonly<Record<string, string>> = {
+  绝夫罡: `钉住的原文与外部考证都找不到查法；不作独立神煞，从目录删掉（${RULING_489}）。`,
+  绝妻罡: `钉住的原文与外部考证都找不到查法；不作独立神煞，从目录删掉（${RULING_489}）。`,
+  沐浴: `沐浴是长生十二宫的一位，已由长生查询覆盖；卷二论咸池「五行沐浴之地，名咸池」即咸池。不作独立神煞，从目录删掉（${RULING_489}）。`,
+};
+
 export function getShenShaEntry(name: string): ShenShaEntry {
   const entry = BY_NAME.get(name);
   if (entry !== undefined) return entry;
   if (SHEN_SHA_LUCK_ONLY.includes(name)) throw new Error(`SHEN_SHA_LUCK_ONLY: 「${name}」归岁运神煞（#453），不在原局目录`);
+  if (name in SHEN_SHA_DROPPED) throw new Error(`SHEN_SHA_DROPPED: 「${name}」${SHEN_SHA_DROPPED[name]}`);
   throw new Error(`SHEN_SHA_UNKNOWN: 目录里没有「${name}」`);
 }
 

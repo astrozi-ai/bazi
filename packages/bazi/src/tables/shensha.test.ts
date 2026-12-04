@@ -8,6 +8,7 @@ import { getLuPosition, getYangRenPosition, getYinRenPosition } from "../relatio
 import { tables } from "../index.ts";
 import {
   SHEN_SHA_CATALOG,
+  SHEN_SHA_DROPPED,
   SHEN_SHA_LUCK_ONLY,
   SHEN_SHA_NEEDS_GENDER,
   defaultMethodsOf,
@@ -17,6 +18,8 @@ import {
   hasShenSha,
   type ShenShaChart,
   type ShenShaPillar,
+  WIKI_DOCUMENTS,
+  WIKI_EXCERPT,
 } from "./shensha.ts";
 
 const ALL_STEMS = STEMS as readonly StemName[];
@@ -40,9 +43,9 @@ const ASTROZI_CHECKLIST = [
 ];
 
 describe("目录完整性", () => {
-  test("Given #442 待核对清单 When 查目录 Then 每一条都登记了状态，归岁运的白虎除外", () => {
+  test("Given #442 待核对清单 When 查目录 Then 每一条都登记了状态，归岁运的白虎和 #489 拿掉的除外", () => {
     for (const name of [...ASTROZI_CHECKLIST, "阴刃", "桃花", "魁罡", "天赦", "德秀（德）", "德秀（秀）"]) {
-      if (SHEN_SHA_LUCK_ONLY.includes(name)) continue;
+      if (SHEN_SHA_LUCK_ONLY.includes(name) || name in SHEN_SHA_DROPPED) continue;
       expect(getShenShaEntry(name).status).toMatch(/^(sourced|contested|unresolved)$/);
     }
   });
@@ -51,6 +54,16 @@ describe("目录完整性", () => {
     expect(SHEN_SHA_LUCK_ONLY).toEqual(["白虎"]);
     expect(SHEN_SHA_CATALOG.some((entry) => entry.name === "白虎")).toBe(false);
     expect(() => getShenShaEntry("白虎")).toThrow("SHEN_SHA_LUCK_ONLY");
+  });
+
+  test("Given 绝夫罡、绝妻罡、沐浴（#489 第六项拿掉） When 查目录 Then 报 SHEN_SHA_DROPPED 并写明理由，不当作未知名", () => {
+    expect(Object.keys(SHEN_SHA_DROPPED)).toEqual(["绝夫罡", "绝妻罡", "沐浴"]);
+    for (const name of Object.keys(SHEN_SHA_DROPPED)) {
+      expect(SHEN_SHA_CATALOG.some((entry) => entry.name === name)).toBe(false);
+      expect(SHEN_SHA_DROPPED[name]).toContain("author_guidance: AstroZi, 2026-12-03");
+      expect(() => getShenShaEntry(name)).toThrow(`SHEN_SHA_DROPPED: 「${name}」`);
+      expect(() => hasShenSha(name, "D", chart("甲子 甲子 甲子 甲子"))).toThrow("SHEN_SHA_DROPPED");
+    }
   });
 
   test("名字不重复，查法 id 在条目内不重复", () => {
@@ -70,10 +83,11 @@ describe("目录完整性", () => {
     const by = (status: string) => SHEN_SHA_CATALOG.filter((entry) => entry.status === status).map((entry) => entry.name);
     expect(by("sourced")).toEqual([
       "禄神", "羊刃", "阴刃", "天乙贵人", "金舆", "驿马", "将星", "华盖", "咸池", "桃花", "劫煞", "亡神", "灾煞", "孤辰", "寡宿", "元辰", "天罗", "地网",
-      "月德贵人", "月德合", "天德贵人", "德秀（德）", "德秀（秀）", "天赦", "十恶大败", "魁罡", "三奇",
+      "月德贵人", "月德合", "天德贵人", "天德合", "德秀（德）", "德秀（秀）", "天赦", "十恶大败", "魁罡",
+      "太极贵人", "文昌贵人", "学堂", "词馆", "三奇", "红艳",
     ]);
-    expect(by("contested")).toEqual(["天德合", "太极贵人", "文昌贵人", "学堂", "词馆", "红艳"]);
-    expect(by("unresolved")).toEqual(["天喜", "红鸾", "国印贵人", "绝夫罡", "绝妻罡", "沐浴"]);
+    expect(by("contested")).toEqual([]);
+    expect(by("unresolved")).toEqual(["天喜", "红鸾", "国印贵人"]);
   });
 });
 
@@ -88,14 +102,15 @@ describe("出处", () => {
     }
   });
 
-  test("每条查法的出处是钉住的书章节、三命通会卷章或 author_guidance", () => {
+  test("每条查法的出处是钉住的书章节、三命通会卷章、维基文库固定修订摘录或 author_guidance", () => {
     for (const entry of SHEN_SHA_CATALOG) {
       for (const method of entry.methods) {
         const ref = method.sourceRef;
         const fromBook = ref.document === SOURCE_DOCUMENT && ref.locator.startsWith("第");
         const fromSmth = ref.document === SMTH_DOCUMENT && ref.locator.startsWith("卷") && method.sourceFile.startsWith("docs/sources/sanming-tonghui/");
+        const fromWiki = (Object.values(WIKI_DOCUMENTS) as string[]).includes(ref.document) && method.sourceFile === WIKI_EXCERPT;
         const fromAuthor = ref.document.startsWith("author_guidance: ");
-        expect({ name: entry.name, method: method.id, ok: fromBook || fromSmth || fromAuthor }).toEqual({ name: entry.name, method: method.id, ok: true });
+        expect({ name: entry.name, method: method.id, ok: fromBook || fromSmth || fromWiki || fromAuthor }).toEqual({ name: entry.name, method: method.id, ok: true });
         expect(ref.note.length).toBeGreaterThan(10);
       }
     }
@@ -287,11 +302,52 @@ describe("按查法查（contested 只能指名）", () => {
     expect(hasShenSha("魁罡", "Y", chart("庚辰 甲子 庚辰 甲子"))).toBe(false);
   });
 
-  test("contested 走默认查询报错；原文讹乱的 contested 没有查法", () => {
+  test("unresolved 走默认查询报错，也没有可指名的查法", () => {
     const c = chart("甲子 丙午 丙寅 丁卯");
-    expect(() => hasShenSha("红艳", "Y", c)).toThrow("SHEN_SHA_NOT_DEFAULT");
-    expect(() => getShenShaHitsByMethod("太极贵人", "year-stem", c)).toThrow("SHEN_SHA_NO_METHOD");
+    expect(() => hasShenSha("红鸾", "Y", c)).toThrow("SHEN_SHA_NOT_DEFAULT");
+    expect(() => getShenShaHitsByMethod("红鸾", "year-stem", c)).toThrow("SHEN_SHA_NO_METHOD");
   });
+});
+
+describe("#489 七项裁定（author_guidance: AstroZi, 2026-12-03）", () => {
+  test("Given 天德合（协纪卷五） When 寅月、辰月、丑月 Then 落壬、丁、乙；卯午酉子四仲月无合", () => {
+    expect(positions("天德合", "month", chart("甲子 甲寅 壬子 甲子"))).toEqual(["D"]);
+    expect(positions("天德合", "month", chart("甲子 甲辰 甲子 丁卯"))).toEqual(["H"]);
+    expect(positions("天德合", "month", chart("甲子 乙丑 甲子 甲子"))).toEqual(["M"]);
+    for (const month of ["卯", "午", "酉", "子"]) {
+      expect(positions("天德合", "month", chart(`甲子 甲${month} 壬子 丁卯`))).toEqual([]);
+    }
+  });
+
+  test("Given 太极贵人 When 甲年、戊年、壬日 Then 甲落子午，戊落辰戌丑未不落申，壬落申巳", () => {
+    expect(positions("太极贵人", "year-stem", chart("甲寅 甲子 甲午 甲卯"))).toEqual(["M", "D"]);
+    expect(positions("太极贵人", "year-stem", chart("戊寅 甲辰 甲戌 甲丑"))).toEqual(["M", "D", "H"]);
+    expect(positions("太极贵人", "year-stem", chart("戊寅 甲申 甲寅 甲寅"))).toEqual([]);
+    expect(positions("太极贵人", "day-stem", chart("甲申 甲巳 壬寅 甲寅"))).toEqual(["Y", "M"]);
+  });
+
+  test("Given 文昌贵人（四库本「甲人蛇口」） When 辛年、甲年、乙日 Then 辛落未不落子，甲落巳，乙落亥", () => {
+    expect(positions("文昌贵人", "year-stem", chart("辛寅 甲未 甲子 甲子"))).toEqual(["M"]);
+    expect(positions("文昌贵人", "year-stem", chart("甲寅 甲巳 甲子 甲子"))).toEqual(["M"]);
+    expect(positions("文昌贵人", "day-stem", chart("甲寅 甲子 乙寅 甲亥"))).toEqual(["H"]);
+  });
+
+  test("Given 红艳（照原文不改字） When 戊年、壬年 Then 戊落子、壬落巳", () => {
+    expect(positions("红艳", "year-stem", chart("戊寅 甲子 甲寅 甲寅"))).toEqual(["M"]);
+    expect(positions("红艳", "year-stem", chart("壬寅 甲巳 甲寅 甲子"))).toEqual(["M"]);
+    expect(positions("红艳", "year-stem", chart("戊寅 甲辰 甲寅 甲寅"))).toEqual([]);
+  });
+
+  test("Given 学堂（纳音长生正位） When 甲子金命见辛巳、乙巳 Then 辛巳纳音金算，乙巳纳音火不算；年柱自身不算", () => {
+    expect(positions("学堂", "nayin-changsheng", chart("甲子 辛巳 乙巳 甲子"))).toEqual(["M"]);
+    expect(positions("学堂", "nayin-changsheng", chart("庚寅 甲子 甲子 己亥"))).toEqual(["H"]);
+    expect(positions("学堂", "nayin-changsheng", chart("辛巳 甲子 甲子 甲子"))).toEqual([]);
+  });
+
+  test("Given 词馆（纳音临官正位） When 甲子金命见壬申、甲申 Then 壬申纳音金算，甲申纳音水不算", () => {
+    expect(positions("词馆", "nayin-linguan", chart("甲子 壬申 甲申 甲子"))).toEqual(["M"]);
+  });
+
 });
 
 describe("#442 裁定后进默认的条目", () => {

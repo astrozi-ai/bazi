@@ -76,6 +76,7 @@ export type { BranchHarmInjury } from "./branch-harm-injury.ts";
 
 export {
   SHEN_SHA_CATALOG,
+  SHEN_SHA_DROPPED,
   SHEN_SHA_LUCK_ONLY,
   SHEN_SHA_NEEDS_GENDER,
   SHEN_SHA_PILLARS,
