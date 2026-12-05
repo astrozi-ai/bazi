@@ -12,18 +12,18 @@ import { selectBaziPaipanYear } from "../select.ts";
 import { chartOf, birth } from "./helpers.ts";
 
 describe("Given the three synthetic births When the 排盘 view is rebuilt", () => {
-  it("Then every sampled cell equals the checked-in golden", async () => {
-    expect(JSON.parse(JSON.stringify(await buildGolden()))).toEqual(golden);
-  });
+	it("Then every sampled cell equals the checked-in golden", async () => {
+		expect(JSON.parse(JSON.stringify(await buildGolden()))).toEqual(golden);
+	});
 });
 
 describe("Given a built view When a year outside the range is selected", () => {
-  it("Then the lookup fails closed on both ends", async () => {
-    const view = buildBaziPaipanView(await chartOf(birth(2000, 1, 1, 12, 0, "male")), {
-      referenceYear: 2026,
-      referenceMonth: 11,
-    });
-    expect(() => selectBaziPaipanYear(view, view.yearRange.to + 1)).toThrow(/outside/);
-    expect(() => selectBaziPaipanYear(view, view.yearRange.from - 1)).toThrow(/outside/);
-  });
+	it("Then the lookup fails closed on both ends", async () => {
+		const view = buildBaziPaipanView(await chartOf(birth(2000, 1, 1, 12, 0, "male")), {
+			referenceYear: 2026,
+			referenceMonth: 11,
+		});
+		expect(() => selectBaziPaipanYear(view, view.yearRange.to + 1)).toThrow(/outside/);
+		expect(() => selectBaziPaipanYear(view, view.yearRange.from - 1)).toThrow(/outside/);
+	});
 });

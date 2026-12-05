@@ -1,6 +1,4 @@
-export type {
-  TenGodType,
-} from "../core-types.ts";
+export type { TenGodType } from "../core-types.ts";
 export type {
 	BranchInteractionResult,
 	HiddenStemRole,

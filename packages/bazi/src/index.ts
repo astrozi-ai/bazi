@@ -10,8 +10,8 @@
 export const BAZI_CORE_PACKAGE = "@iching/bazi" as const;
 
 export type {
-  TenGodSimplified,
-  TenGodType,
+	TenGodSimplified,
+	TenGodType,
 } from "./core-types.ts";
 
 export * from "./chart/index.ts";
@@ -20,12 +20,12 @@ export * as tables from "./tables/index.ts";
 export { getKongWang } from "./algorithms/kong-wang.ts";
 export * from "./snapshot/chart-snapshot.ts";
 export {
-  buildRuntimeCurrentAsOfContext,
-  calculateFullAgeAt,
-  calculateNominalAgeInYear,
-  deterministicAsOfContextForBirthYear,
-  normalizeBaziAsOfContext,
-  resolveBaziAsOfContext,
-  resolveRuntimeCurrentBaziAsOfContext,
+	buildRuntimeCurrentAsOfContext,
+	calculateFullAgeAt,
+	calculateNominalAgeInYear,
+	deterministicAsOfContextForBirthYear,
+	normalizeBaziAsOfContext,
+	resolveBaziAsOfContext,
+	resolveRuntimeCurrentBaziAsOfContext,
 } from "./time-context.ts";
 export type { BaziAsOfContext, BaziAsOfSource } from "./time-context.ts";

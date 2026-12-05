@@ -14,7 +14,6 @@
 
 import { type BranchName, type ElementName, type StemName, STEM_ELEMENTS } from "@iching/core";
 
-
 // ============================================================
 // 🔧 地支关系常量定义 (内部使用)
 // ============================================================
@@ -476,8 +475,6 @@ export function isThreeGathering(
 // 📍 禄表 (Lu - Prosperity Position)
 // 天干临官之位
 // ============================================================
-
-
 
 /**
  * 天干禄表 - 天干临官之位

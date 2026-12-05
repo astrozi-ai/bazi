@@ -15,7 +15,6 @@
 
 import { type ElementName, type StemName } from "@iching/core";
 
-
 // ============================================================
 // 🤝 天干五合关系 (Five Combinations)
 // ============================================================
@@ -25,18 +24,18 @@ import { type ElementName, type StemName } from "@iching/core";
  * 甲己合化土, 乙庚合化金, 丙辛合化水, 丁壬合化木, 戊癸合化火
  */
 export const STEM_COMBINATION_PAIRS: Record<StemName, { partner: StemName; result: ElementName }> =
-  {
-    甲: { partner: "己", result: "土" },
-    己: { partner: "甲", result: "土" },
-    乙: { partner: "庚", result: "金" },
-    庚: { partner: "乙", result: "金" },
-    丙: { partner: "辛", result: "水" },
-    辛: { partner: "丙", result: "水" },
-    丁: { partner: "壬", result: "木" },
-    壬: { partner: "丁", result: "木" },
-    戊: { partner: "癸", result: "火" },
-    癸: { partner: "戊", result: "火" },
-  };
+	{
+		甲: { partner: "己", result: "土" },
+		己: { partner: "甲", result: "土" },
+		乙: { partner: "庚", result: "金" },
+		庚: { partner: "乙", result: "金" },
+		丙: { partner: "辛", result: "水" },
+		辛: { partner: "丙", result: "水" },
+		丁: { partner: "壬", result: "木" },
+		壬: { partner: "丁", result: "木" },
+		戊: { partner: "癸", result: "火" },
+		癸: { partner: "戊", result: "火" },
+	};
 
 /**
  * 获取天干的合化对象
@@ -47,7 +46,7 @@ export const STEM_COMBINATION_PAIRS: Record<StemName, { partner: StemName; resul
  * getStemCombination('丙') // → { partner: '辛', result: '水' }
  */
 export function getStemCombination(stem: StemName): { partner: StemName; result: ElementName } {
-  return STEM_COMBINATION_PAIRS[stem];
+	return STEM_COMBINATION_PAIRS[stem];
 }
 
 /**
@@ -60,10 +59,10 @@ export function getStemCombination(stem: StemName): { partner: StemName; result:
  * isStemCombination('甲', '乙') // → null
  */
 export function isStemCombination(stem1: StemName, stem2: StemName): ElementName | null {
-  if (STEM_COMBINATION_PAIRS[stem1]?.partner === stem2) {
-    return STEM_COMBINATION_PAIRS[stem1].result;
-  }
-  return null;
+	if (STEM_COMBINATION_PAIRS[stem1]?.partner === stem2) {
+		return STEM_COMBINATION_PAIRS[stem1].result;
+	}
+	return null;
 }
 
 // ============================================================
@@ -75,21 +74,21 @@ export function isStemCombination(stem1: StemName, stem2: StemName): ElementName
  * 五行相克: 金克木, 木克土, 土克水, 水克火, 火克金
  */
 const STEM_CLASH_MAP: Record<StemName, StemName[]> = {
-  // 金克木
-  庚: ["甲", "乙"],
-  辛: ["甲", "乙"],
-  // 木克土
-  甲: ["戊", "己"],
-  乙: ["戊", "己"],
-  // 土克水
-  戊: ["壬", "癸"],
-  己: ["壬", "癸"],
-  // 水克火
-  壬: ["丙", "丁"],
-  癸: ["丙", "丁"],
-  // 火克金
-  丙: ["庚", "辛"],
-  丁: ["庚", "辛"],
+	// 金克木
+	庚: ["甲", "乙"],
+	辛: ["甲", "乙"],
+	// 木克土
+	甲: ["戊", "己"],
+	乙: ["戊", "己"],
+	// 土克水
+	戊: ["壬", "癸"],
+	己: ["壬", "癸"],
+	// 水克火
+	壬: ["丙", "丁"],
+	癸: ["丙", "丁"],
+	// 火克金
+	丙: ["庚", "辛"],
+	丁: ["庚", "辛"],
 };
 
 /**
@@ -101,7 +100,7 @@ const STEM_CLASH_MAP: Record<StemName, StemName[]> = {
  * getStemClashTargets('庚') // → ['甲', '乙']
  */
 export function getStemClashTargets(stem: StemName): StemName[] {
-  return STEM_CLASH_MAP[stem] || [];
+	return STEM_CLASH_MAP[stem] || [];
 }
 
 /**
@@ -115,8 +114,8 @@ export function getStemClashTargets(stem: StemName): StemName[] {
  * isStemClash('甲', '乙') // → false
  */
 export function isStemClash(stem1: StemName, stem2: StemName): boolean {
-  const targets = STEM_CLASH_MAP[stem1];
-  return targets ? targets.includes(stem2) : false;
+	const targets = STEM_CLASH_MAP[stem1];
+	return targets ? targets.includes(stem2) : false;
 }
 
 /**
@@ -130,22 +129,22 @@ export function isStemClash(stem1: StemName, stem2: StemName): boolean {
  * getStemClashDescription('甲', '乙') // → null
  */
 export function getStemClashDescription(stem1: StemName, stem2: StemName): string | null {
-  if (isStemClash(stem1, stem2)) {
-    const element1Map: Record<StemName, string> = {
-      甲: "木",
-      乙: "木",
-      丙: "火",
-      丁: "火",
-      戊: "土",
-      己: "土",
-      庚: "金",
-      辛: "金",
-      壬: "水",
-      癸: "水",
-    };
-    return `${stem1}${element1Map[stem1]}克${stem2}${element1Map[stem2]}`;
-  }
-  return null;
+	if (isStemClash(stem1, stem2)) {
+		const element1Map: Record<StemName, string> = {
+			甲: "木",
+			乙: "木",
+			丙: "火",
+			丁: "火",
+			戊: "土",
+			己: "土",
+			庚: "金",
+			辛: "金",
+			壬: "水",
+			癸: "水",
+		};
+		return `${stem1}${element1Map[stem1]}克${stem2}${element1Map[stem2]}`;
+	}
+	return null;
 }
 
 // ============================================================
@@ -163,42 +162,42 @@ export function getStemClashDescription(stem1: StemName, stem2: StemName): strin
  * analyzeStemRelation('甲', '乙') // → { type: 'none', description: '无明显关系' }
  */
 export function analyzeStemRelation(
-  stem1: StemName,
-  stem2: StemName
+	stem1: StemName,
+	stem2: StemName,
 ): {
-  type: "combination" | "clash" | "clashed_by" | "none";
-  description: string;
-  element?: ElementName;
+	type: "combination" | "clash" | "clashed_by" | "none";
+	description: string;
+	element?: ElementName;
 } {
-  // 检查合化
-  const combinationElement = isStemCombination(stem1, stem2);
-  if (combinationElement) {
-    return {
-      type: "combination",
-      element: combinationElement,
-      description: `${stem1}${stem2}合${combinationElement}`,
-    };
-  }
+	// 检查合化
+	const combinationElement = isStemCombination(stem1, stem2);
+	if (combinationElement) {
+		return {
+			type: "combination",
+			element: combinationElement,
+			description: `${stem1}${stem2}合${combinationElement}`,
+		};
+	}
 
-  // 检查克制 (stem1克stem2)
-  if (isStemClash(stem1, stem2)) {
-    return {
-      type: "clash",
-      description: getStemClashDescription(stem1, stem2)!,
-    };
-  }
+	// 检查克制 (stem1克stem2)
+	if (isStemClash(stem1, stem2)) {
+		return {
+			type: "clash",
+			description: getStemClashDescription(stem1, stem2)!,
+		};
+	}
 
-  // 检查被克 (stem2克stem1)
-  if (isStemClash(stem2, stem1)) {
-    return {
-      type: "clashed_by",
-      description: getStemClashDescription(stem2, stem1)!,
-    };
-  }
+	// 检查被克 (stem2克stem1)
+	if (isStemClash(stem2, stem1)) {
+		return {
+			type: "clashed_by",
+			description: getStemClashDescription(stem2, stem1)!,
+		};
+	}
 
-  // 无明显关系
-  return {
-    type: "none",
-    description: "无明显关系",
-  };
+	// 无明显关系
+	return {
+		type: "none",
+		description: "无明显关系",
+	};
 }

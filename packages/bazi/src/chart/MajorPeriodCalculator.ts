@@ -8,7 +8,11 @@ import { childLimitOf, type ChildLimitSpan } from "@iching/core/calendar";
 import { BirthInputError } from "@iching/core/time";
 import { calculateFullAgeAt, resolveRuntimeCurrentBaziAsOfContext } from "../time-context.ts";
 import type { TenGodType } from "../core-types.ts";
-import { assertGregorianChartInput, buildChartTimeContext, toSolarDate } from "./chartTimeContext.ts";
+import {
+	assertGregorianChartInput,
+	buildChartTimeContext,
+	toSolarDate,
+} from "./chartTimeContext.ts";
 import { BRANCH_HIDDEN_STEMS, NAYIN_TABLE, TEN_GOD_RELATIONSHIPS } from "./constants.ts";
 import type {
 	ChartCalculationInput,
@@ -70,7 +74,8 @@ export class MajorPeriodCalculator implements IMajorPeriodCalculator {
 				nextPeriod,
 			};
 		} catch (error) {
-			if (error instanceof BirthInputError && error.code === "TIMEZONE_DATA_NOT_INITIALIZED") throw error;
+			if (error instanceof BirthInputError && error.code === "TIMEZONE_DATA_NOT_INITIALIZED")
+				throw error;
 			throw new ChartCalculationError(
 				`大运计算失败: ${error instanceof Error ? error.message : "未知错误"}`,
 				"MAJOR_PERIOD_CALCULATION_ERROR",
@@ -83,7 +88,14 @@ export class MajorPeriodCalculator implements IMajorPeriodCalculator {
 	 * 计算起运的精确年龄（含小数）：起运间隔的起点到终点，按回归年 365.2422 天折算。
 	 */
 	private computeExactAge({ startTime: start, endTime: end }: ChildLimitSpan): number {
-		const startUtc = Date.UTC(start.year, start.month - 1, start.day, start.hour, start.minute, start.second);
+		const startUtc = Date.UTC(
+			start.year,
+			start.month - 1,
+			start.day,
+			start.hour,
+			start.minute,
+			start.second,
+		);
 		const endUtc = Date.UTC(end.year, end.month - 1, end.day, end.hour, end.minute, end.second);
 		const years = (endUtc - startUtc) / (365.2422 * 24 * 60 * 60 * 1000);
 		return Math.max(years, 0);

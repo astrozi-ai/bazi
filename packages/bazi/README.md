@@ -102,7 +102,7 @@ The view never reads the system clock: the reference year and month come from th
 | --- | --- |
 | `ChartUtils`, `BasicChartCalculator` | Chart calculation: full, quick or four pillars only; `majorPeriodCount` sets the number of luck periods. 排盘：完整、快速或只算四柱；`majorPeriodCount` 定大运步数 |
 | `toChartSnapshot`, `chartSnapshotSchema` | A zod-validated snapshot of the chart with its calculation conventions stated. Conventions that disagree with the chart input throw `SNAPSHOT_CONVENTIONS_MISMATCH`. 经 zod 校验、写明计算约定的盘面快照；约定与排盘输入不一致时报错 |
-| `relations` | Stem and branch relations: 合, 冲, 刑, 害, 破, 穿, 绝, 三合, 三会, 暗合, plus the contested relations with no default. 干支关系，另附无默认值的争议关系 |
+| `relations` | Stem and branch relations: 合, 冲, 刑, 害, 破, 穿, 绝, 三合, 三会, 暗合, plus the contested relations with no default, and `crossChartRelations` for the stem and branch facts between two people's charts (facts only, no readings). 干支关系，另附无默认值的争议关系，以及两人四柱之间的干支关系事实 `crossChartRelations`（只出事实，不给读法） |
 | `tables` | Fact tables: 旺相休囚死 by month, branch classes, the hidden stem each 穿 injures, 天干四冲, 反生反克, and the 神煞 catalog. 事实表：月令旺相休囚死、地支分类、穿所伤藏干、天干四冲、反生反克、神煞目录 |
 | `getKongWang` | 旬空 for a day pillar. 按日柱查旬空 |
 | `@iching/bazi/view` | `buildBaziPaipanView`, `selectBaziPaipanYear`, `PAIPAN_VIEW_RULE_REFS` |
