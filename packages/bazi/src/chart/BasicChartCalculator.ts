@@ -3,7 +3,11 @@
  * 整合四柱、十神、大运、纳音等模块的主计算器
  */
 
-import { assertGregorianChartInput, buildChartTimeContext, toSolarDate } from "./chartTimeContext.ts";
+import {
+	assertGregorianChartInput,
+	buildChartTimeContext,
+	toSolarDate,
+} from "./chartTimeContext.ts";
 import { BirthInputError } from "@iching/core/time";
 import { CHART_ALGORITHM_VERSION, DEFAULT_CHART_OPTIONS } from "./constants.ts";
 import { FourPillarsCalculator } from "./FourPillarsCalculator.ts";

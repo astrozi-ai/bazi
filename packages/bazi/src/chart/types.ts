@@ -1,4 +1,11 @@
-import type { BirthTimezone, BranchName, ElementName, ImplementedDayBoundaryRule, ImplementedTrueSolarTimePolicy, StemName } from "@iching/core";
+import type {
+	BirthTimezone,
+	BranchName,
+	ElementName,
+	ImplementedDayBoundaryRule,
+	ImplementedTrueSolarTimePolicy,
+	StemName,
+} from "@iching/core";
 import type { BirthInstant, TrueSolarTime, WallClockTime } from "@iching/core/time";
 import type { BaziAsOfContext } from "../time-context.ts";
 import type { TenGodSimplified, TenGodType } from "../core-types.ts";

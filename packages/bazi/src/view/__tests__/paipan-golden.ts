@@ -17,37 +17,45 @@ export const GOLDEN_PATH = resolve(import.meta.dirname, "fixtures", "paipan.gold
 const REFERENCE: BuildBaziPaipanViewOptions = { referenceYear: 2026, referenceMonth: 11 };
 
 export const GOLDEN_CASES: readonly { label: string; input: ChartCalculationInput }[] = [
-  { label: "示例甲", input: birth(2000, 1, 1, 12, 0, "male") },
-  { label: "示例乙（闰四月）", input: birth(2001, 6, 15, 8, 30, "female") },
-  { label: "立春前", input: birth(2004, 2, 4, 18, 56, "male") },
+	{ label: "示例甲", input: birth(2000, 1, 1, 12, 0, "male") },
+	{ label: "示例乙（闰四月）", input: birth(2001, 6, 15, 8, 30, "female") },
+	{ label: "立春前", input: birth(2004, 2, 4, 18, 56, "male") },
 ];
 
 /** 出生年、第一步大运起年、参考年、最后一个可选年。 */
 function sampledYears(view: BaziPaipanView): number[] {
-  return [view.yearRange.from, view.fortune.firstDayunStartYear, REFERENCE.referenceYear, view.yearRange.to];
+	return [
+		view.yearRange.from,
+		view.fortune.firstDayunStartYear,
+		REFERENCE.referenceYear,
+		view.yearRange.to,
+	];
 }
 
 async function goldenCase({ label, input }: (typeof GOLDEN_CASES)[number]) {
-  const view = buildBaziPaipanView(await chartOf(input), REFERENCE);
-  return {
-    label,
-    input,
-    options: REFERENCE,
-    yearRange: view.yearRange,
-    fortune: view.fortune,
-    glyphs: view.glyphs,
-    table: view.table,
-    selections: sampledYears(view).map((year) => ({ year, selection: selectBaziPaipanYear(view, year) })),
-  };
+	const view = buildBaziPaipanView(await chartOf(input), REFERENCE);
+	return {
+		label,
+		input,
+		options: REFERENCE,
+		yearRange: view.yearRange,
+		fortune: view.fortune,
+		glyphs: view.glyphs,
+		table: view.table,
+		selections: sampledYears(view).map((year) => ({
+			year,
+			selection: selectBaziPaipanYear(view, year),
+		})),
+	};
 }
 
 export async function buildGolden() {
-  return {
-    note: "合成输入（不属于任何人），时刻取自 astrozi-ai/bazi 旧排盘 golden，补上显式偏移。由 @iching/bazi/view 生成。",
-    cases: await Promise.all(GOLDEN_CASES.map(goldenCase)),
-  };
+	return {
+		note: "合成输入（不属于任何人），时刻取自 astrozi-ai/bazi 旧排盘 golden，补上显式偏移。由 @iching/bazi/view 生成。",
+		cases: await Promise.all(GOLDEN_CASES.map(goldenCase)),
+	};
 }
 
 if (import.meta.main && process.argv.includes("--write")) {
-  writeFileSync(GOLDEN_PATH, `${JSON.stringify(await buildGolden(), null, 1)}\n`);
+	writeFileSync(GOLDEN_PATH, `${JSON.stringify(await buildGolden(), null, 1)}\n`);
 }

@@ -1,5 +1,10 @@
 import { assertGregorianClock } from "@iching/core/calendar";
-import { resolveBirthInstant, solarClockOf, type WallClockTime, wallClockAt } from "@iching/core/time";
+import {
+	resolveBirthInstant,
+	solarClockOf,
+	type WallClockTime,
+	wallClockAt,
+} from "@iching/core/time";
 import type { BasicChartResult, ChartCalculationInput, ChartTimeContext } from "./types.ts";
 import { ChartCalculationError } from "./types.ts";
 
@@ -41,9 +46,20 @@ export function buildChartTimeContext(
 ): ChartTimeContext {
 	assertGregorianChartInput(input);
 	const {
-		year, month, day, hour, minute, second, gender: _gender, options: _options,
-		trueSolarTimePolicy, dayBoundaryRule: _dayBoundaryRule, longitude,
-		isLunar: _isLunar, isLeapMonth: _isLeapMonth, ...timezoneInput
+		year,
+		month,
+		day,
+		hour,
+		minute,
+		second,
+		gender: _gender,
+		options: _options,
+		trueSolarTimePolicy,
+		dayBoundaryRule: _dayBoundaryRule,
+		longitude,
+		isLunar: _isLunar,
+		isLeapMonth: _isLeapMonth,
+		...timezoneInput
 	} = input as ChartCalculationInput & { isLunar?: false; isLeapMonth?: false };
 	const clock: WallClockTime = { year, month, day, hour, minute: minute || 0, second: second || 0 };
 	assertGregorianClock(clock);
