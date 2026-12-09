@@ -48,4 +48,4 @@ Please open an issue for questions or suggestions. Pull requests are accepted fr
 
 ## License
 
-[MIT](LICENSE) © AstroZi, except the NSH UI packages [`@iching/ui`](packages/ui) and [`@iching/bazi-ui`](packages/bazi-ui), which are [Apache-2.0](packages/ui/LICENSE).
+[Apache-2.0](LICENSE) © AstroZi. Package versions already published to npm stay under MIT.
