@@ -12,6 +12,9 @@ const packageDirs = readdirSync(join(root, "packages"), { withFileTypes: true })
 /** Packages whose source lives in the private source repository and arrive by export. */
 const EXPORTED = new Set(["bazi"]);
 
+/** NSH UI packages, licensed Apache-2.0 like the shared NSH generative UI package. The rest are MIT. */
+const APACHE = new Set(["ui", "bazi-ui"]);
+
 describe.each(packageDirs)("packages/%s", (dir) => {
   const pkgPath = join(root, "packages", dir);
   const pkg = JSON.parse(readFileSync(join(pkgPath, "package.json"), "utf8"));
@@ -20,8 +23,8 @@ describe.each(packageDirs)("packages/%s", (dir) => {
     expect(pkg.name).toMatch(/^@(iching|astrozi)\//);
   });
 
-  test("is MIT and ships its LICENSE and README", () => {
-    expect(pkg.license).toBe("MIT");
+  test("carries its license and ships its LICENSE and README", () => {
+    expect(pkg.license).toBe(APACHE.has(dir) ? "Apache-2.0" : "MIT");
     expect(existsSync(join(pkgPath, "LICENSE"))).toBe(true);
     expect(existsSync(join(pkgPath, "README.md"))).toBe(true);
   });
