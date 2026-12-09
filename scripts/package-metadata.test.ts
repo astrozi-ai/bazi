@@ -20,10 +20,12 @@ describe.each(packageDirs)("packages/%s", (dir) => {
     expect(pkg.name).toMatch(/^@(iching|astrozi)\//);
   });
 
-  test("is MIT and ships its LICENSE and README", () => {
-    expect(pkg.license).toBe("MIT");
+  // Exports are Apache-2.0 with a NOTICE from fortune-algo #650 on; packages kept only here stay MIT.
+  test("carries its licence and ships its LICENSE and README", () => {
+    expect(pkg.license).toBe(EXPORTED.has(dir) ? "Apache-2.0" : "MIT");
     expect(existsSync(join(pkgPath, "LICENSE"))).toBe(true);
     expect(existsSync(join(pkgPath, "README.md"))).toBe(true);
+    if (EXPORTED.has(dir)) expect(existsSync(join(pkgPath, "NOTICE"))).toBe(true);
   });
 
   // Exported packages get provenance from `npm publish --provenance` in release.yml, not
@@ -47,7 +49,7 @@ describe.each(packageDirs)("packages/%s", (dir) => {
 
   test.runIf(EXPORTED.has(dir))("publishes built ESM and declarations for every subpath, never its source", () => {
     expect(pkg.private).toBeUndefined();
-    expect(pkg.files).toEqual(["dist", "README.md", "LICENSE"]);
+    expect(pkg.files).toEqual(["dist", "README.md", "LICENSE", "NOTICE"]);
     expect(pkg.scripts.build).toBe("tsc -p tsconfig.build.json");
     for (const entry of Object.values<{ types: string; import: string }>(pkg.exports)) {
       expect(entry.types).toMatch(/^\.\/dist\/.+\.d\.ts$/);

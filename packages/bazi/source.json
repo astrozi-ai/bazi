@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "package": "@iching/bazi",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "source": {
     "repository": "fortune-algo",
-    "commit": "5ace865879ea927e1d48ebf3fc8cd1b3c9f0cb76",
+    "commit": "8bb58249717aea7da4d02eb73196207f48ca0488",
     "path": "open/bazi",
     "dirty": false
   },
   "tree": {
     "algorithm": "sha256",
-    "digest": "b5ca5d723034e2ecb3def52d593db7b7ff3136ec1e93c588a1f655d603a96c05"
+    "digest": "f92a1ab2d9c0ba9bc3ffd3df6b07d7868ba95a165415828bb8d94802b2516632"
   }
 }

@@ -96,6 +96,16 @@ The view never reads the system clock: the reference year and month come from th
 
 视图不读系统时钟：参考年月由调用方传入。
 
+By default the view holds every selectable year (birth year to the last luck period's start year + 9, about 120 rows). A first screen that only needs a few years can pass `years`; the other fields stay whole, and every year in the window selects the same as in the full view. The window must lie inside the selectable years (any window within 120 years of the birth year does) or the call throws:
+
+默认视图算全部可选年份（出生年到最后一步大运起年 + 9，约 120 行）。首屏只要几年时可传 `years`：其余字段照旧整份，窗口内每一年选出来与整份视图相同。窗口必须落在可选年份里（出生年起 120 年内都可以），否则抛错：
+
+```ts
+const firstScreen = buildBaziPaipanView(chart, {
+  referenceYear: 2026, referenceMonth: 12, years: { from: 2021, to: 2031 },
+});
+```
+
 ## API
 
 | Entry point · 入口 | What it holds · 内容 |
@@ -134,4 +144,4 @@ This package is generated from a private source repository and published from he
 
 ## License · 许可
 
-MIT © 2026 [AstroZi](https://astrozi.ai)
+Apache-2.0 © 2026 [AstroZi](https://astrozi.ai)

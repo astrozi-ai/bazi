@@ -25,6 +25,17 @@ export interface BuildBaziPaipanViewOptions {
 	/** 「今天」的年、月：渲染端拿来定默认选中年和当前流月；view 不读系统时钟。 */
 	referenceYear: number;
 	referenceMonth: number;
+	/**
+	 * 只算这几个公历年（含两端）的 `years` 行和对应的大运、流年干支作用层，其余整份照旧（#651）。不给就算全部可选年份。
+	 * 必须落在全部可选年份里（出生年到最后一步大运 startYear + 9；出生年起 120 年内一定在里面），越界即抛错，不夹取。
+	 */
+	years?: BaziPaipanYearWindow;
+}
+
+/** 一段连续的公历年，含两端。 */
+export interface BaziPaipanYearWindow {
+	from: number;
+	to: number;
 }
 
 export interface BaziPaipanGanZhi {
@@ -200,7 +211,10 @@ export interface BaziPaipanView {
 	birthYear: number;
 	gender: "male" | "female";
 	dayMaster: { stem: StemName; element: ElementName };
-	/** 可选年份，含两端：出生年到最后一步大运 startYear + 9；`years[i].year === yearRange.from + i`。 */
+	/**
+	 * 算了的年份，含两端；`years[i].year === yearRange.from + i`。不传 `years` 时是全部可选年份：出生年到最后一步大运
+	 * startYear + 9；传了就是那一段。全部可选年份总能从 `birthYear` 与 `fortune.dayun` 读出。
+	 */
 	yearRange: { from: number; to: number };
 	table: BaziPaipanTable;
 	fortune: BaziPaipanFortune;
