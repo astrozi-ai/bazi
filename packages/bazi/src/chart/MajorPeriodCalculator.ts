@@ -3,7 +3,14 @@
  * 负责计算大运的起运、排运和运势分析
  */
 
-import { type BranchName, type StemName, BRANCHES, STEM_ELEMENTS, STEMS } from "@iching/core";
+import {
+	BRANCHES,
+	type BranchName,
+	STEM_ELEMENTS,
+	STEMS,
+	type StemName,
+	stemYinYang,
+} from "@iching/core";
 import { childLimitOf, type ChildLimitSpan } from "@iching/core/calendar";
 import { BirthInputError } from "@iching/core/time";
 import { calculateFullAgeAt, resolveRuntimeCurrentBaziAsOfContext } from "../time-context.ts";
@@ -24,6 +31,61 @@ import type {
 	MajorPeriodCalculation,
 } from "./types.ts";
 import { ChartCalculationError } from "./types.ts";
+
+function wrapCycleIndex(index: number, length: number): number {
+	return ((index % length) + length) % length;
+}
+
+/**
+ * 大运顺逆方向：阳男阴女顺排，阴男阳女逆排。
+ *
+ * 干支阴阳读自 `@iching/core` `stemYinYang`（`YIN_YANG_SOURCE`：《八字命稿精要》第一章二）；
+ * 顺逆规则与 `tyme4ts` `ChildLimit.isForward` 一致（`IMPLEMENTED_CALCULATION_CONVENTIONS.qiyunMethod`）。
+ */
+export function dayunDirectionOf(
+	yearStem: StemName,
+	gender: "male" | "female",
+): "forward" | "backward" {
+	const yinYang = stemYinYang(yearStem);
+	if (yinYang === undefined) {
+		throw new Error(`Invalid year stem for dayun direction: ${String(yearStem)}`);
+	}
+	if (gender !== "male" && gender !== "female") {
+		throw new Error(`Invalid gender for dayun direction: ${String(gender)}`);
+	}
+	const isYang = yinYang === "阳";
+	return (isYang && gender === "male") || (!isYang && gender === "female") ? "forward" : "backward";
+}
+
+/**
+ * 从月柱按六十甲子顺/逆推进第 `stepIndex`（1 起）步大运的干支。
+ * `MajorPeriodCalculator` 与四柱大运序列共用此单一真源。
+ */
+export function stepDayunGanZhi(
+	monthStem: StemName,
+	monthBranch: BranchName,
+	direction: "forward" | "backward",
+	stepIndex: number,
+): { stem: StemName; branch: BranchName } {
+	if (!Number.isInteger(stepIndex) || stepIndex < 1) {
+		throw new RangeError(`stepIndex must be a positive integer; got ${stepIndex}`);
+	}
+	const monthStemIndex = STEMS.indexOf(monthStem);
+	if (monthStemIndex === -1) {
+		throw new Error(`Invalid month stem for dayun step: ${String(monthStem)}`);
+	}
+	const monthBranchIndex = BRANCHES.indexOf(monthBranch);
+	if (monthBranchIndex === -1) {
+		throw new Error(`Invalid month branch for dayun step: ${String(monthBranch)}`);
+	}
+	const delta = direction === "forward" ? stepIndex : -stepIndex;
+	const stem = STEMS[wrapCycleIndex(monthStemIndex + delta, STEMS.length)];
+	const branch = BRANCHES[wrapCycleIndex(monthBranchIndex + delta, BRANCHES.length)];
+	if (stem === undefined || branch === undefined) {
+		throw new Error(`Failed to resolve dayun GanZhi at step ${stepIndex}`);
+	}
+	return { stem, branch };
+}
 
 export class MajorPeriodCalculator implements IMajorPeriodCalculator {
 	/**
@@ -126,8 +188,6 @@ export class MajorPeriodCalculator implements IMajorPeriodCalculator {
 		count: number,
 	): MajorPeriod[] {
 		const periods: MajorPeriod[] = [];
-		const monthStemIndex = STEMS.indexOf(fourPillars.month.stem);
-		const monthBranchIndex = BRANCHES.indexOf(fourPillars.month.branch);
 
 		for (let i = 0; i < count; i++) {
 			const periodStartAge = startAgeExact + i * 10;
@@ -135,20 +195,12 @@ export class MajorPeriodCalculator implements IMajorPeriodCalculator {
 			const roundedStartAge = this.roundAge(periodStartAge);
 			const roundedEndAge = this.roundAge(periodEndAge);
 
-			// 计算大运干支
-			let stemIndex: number;
-			let branchIndex: number;
-
-			if (direction === "forward") {
-				stemIndex = this.wrapCycleIndex(monthStemIndex + i + 1, STEMS.length);
-				branchIndex = this.wrapCycleIndex(monthBranchIndex + i + 1, BRANCHES.length);
-			} else {
-				stemIndex = this.wrapCycleIndex(monthStemIndex - i - 1, STEMS.length);
-				branchIndex = this.wrapCycleIndex(monthBranchIndex - i - 1, BRANCHES.length);
-			}
-
-			const stem = STEMS[stemIndex] as StemName;
-			const branch = BRANCHES[branchIndex] as BranchName;
+			const { stem, branch } = stepDayunGanZhi(
+				fourPillars.month.stem,
+				fourPillars.month.branch,
+				direction,
+				i + 1,
+			);
 			const stemBranchKey = `${stem}${branch}`;
 
 			// 计算大运信息
@@ -168,10 +220,6 @@ export class MajorPeriodCalculator implements IMajorPeriodCalculator {
 		}
 
 		return periods;
-	}
-
-	private wrapCycleIndex(index: number, length: number): number {
-		return ((index % length) + length) % length;
 	}
 
 	/**

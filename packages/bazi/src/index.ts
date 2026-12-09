@@ -20,6 +20,12 @@ export * as tables from "./tables/index.ts";
 export { getKongWang } from "./algorithms/kong-wang.ts";
 export * from "./snapshot/chart-snapshot.ts";
 export {
+	dayunDirectionOf,
+	deriveDayunSequenceFromSnapshot,
+	deriveFourPillarsDayunSequence,
+} from "./snapshot/dayun-sequence.ts";
+export type { DerivedDayunSequence, DerivedDayunStep } from "./snapshot/dayun-sequence.ts";
+export {
 	buildRuntimeCurrentAsOfContext,
 	calculateFullAgeAt,
 	calculateNominalAgeInYear,

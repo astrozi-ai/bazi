@@ -287,6 +287,8 @@ export const chartSnapshotSchema = z
 	});
 
 export type ChartSnapshot = z.infer<typeof chartSnapshotSchema>;
+export type StemOccurrence = z.infer<typeof stemOccurrenceSchema>;
+export type BranchOccurrence = z.infer<typeof branchOccurrenceSchema>;
 export type PillarSnapshot = z.infer<typeof pillarSnapshotSchema>;
 export type RootSnapshot = z.infer<typeof rootSnapshotSchema>;
 export type LuckInputSnapshot = z.infer<typeof luckInputSnapshotSchema>;
@@ -308,11 +310,11 @@ export function tenGodOf(dayMaster: StemName, target: StemName): TenGodType {
 	return tenGod;
 }
 
-function buildStemOccurrence(
+export function buildStemOccurrence(
 	slot: string,
 	stem: StemName,
 	dayMaster: StemName,
-): z.infer<typeof stemOccurrenceSchema> {
+): StemOccurrence {
 	return {
 		occurrenceId: `${slot}.stem`,
 		stem,
@@ -321,11 +323,11 @@ function buildStemOccurrence(
 	};
 }
 
-function buildBranchOccurrence(
+export function buildBranchOccurrence(
 	slot: string,
 	branch: BranchName,
 	dayMaster: StemName,
-): z.infer<typeof branchOccurrenceSchema> {
+): BranchOccurrence {
 	const branchOccurrenceId = `${slot}.branch`;
 	return {
 		occurrenceId: branchOccurrenceId,
@@ -511,3 +513,10 @@ export function fourPillarsToChartSnapshot(
 		luck: null,
 	} satisfies ChartSnapshot);
 }
+
+export {
+	dayunDirectionOf,
+	deriveDayunSequenceFromSnapshot,
+	deriveFourPillarsDayunSequence,
+} from "./dayun-sequence.ts";
+export type { DerivedDayunSequence, DerivedDayunStep } from "./dayun-sequence.ts";

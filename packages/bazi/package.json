@@ -1,6 +1,6 @@
 {
   "name": "@iching/bazi",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "BaZi (Four Pillars of Destiny / 八字排盘) chart facts: four pillars, hidden stems, ten gods, 纳音, 长生, 旬空, relations (刑冲合害穿破), 神煞, luck periods and the 7 × 13 paipan view.",
   "keywords": [
     "bazi",
@@ -12,7 +12,7 @@
     "排盘",
     "命理"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -29,7 +29,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json"
@@ -45,7 +46,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@iching/core": "0.6.0"
+    "@iching/core": "0.7.0"
   },
   "peerDependencies": {
     "zod": "^4.6.0"

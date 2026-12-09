@@ -32,6 +32,7 @@ import {
 	type BaziPaipanNatalKey,
 	type BaziPaipanTable,
 	type BaziPaipanView,
+	type BaziPaipanYearWindow,
 	type BuildBaziPaipanViewOptions,
 } from "./types.ts";
 import { BaziPaipanViewError, requireCalendarYear, requireIntInRange } from "./validate.ts";
@@ -114,6 +115,19 @@ function yearRangeOf(fortune: BaziPaipanFortune, birthYear: number) {
 	return { from: birthYear, to: last.startYear + 9 };
 }
 
+/** 要算的年份：不给 `window` 就是全部可选年份；给了必须整段落在里面。 */
+function computedYearRangeOf(full: BaziPaipanYearWindow, window?: BaziPaipanYearWindow) {
+	if (window === undefined) return full;
+	const from = requireCalendarYear(window.from, "years.from");
+	const to = requireCalendarYear(window.to, "years.to");
+	if (from > to || from < full.from || to > full.to) {
+		throw new BaziPaipanViewError(
+			`years ${from}..${to} is not inside the selectable years ${full.from}..${full.to}`,
+		);
+	}
+	return { from, to };
+}
+
 interface ChartParts {
 	snapshot: ChartSnapshot;
 	context: ColumnContext;
@@ -121,8 +135,11 @@ interface ChartParts {
 	birthYear: number;
 }
 
-function timelineOf({ snapshot, context, fortune, birthYear }: ChartParts) {
-	const yearRange = yearRangeOf(fortune, birthYear);
+function timelineOf(
+	{ snapshot, context, fortune, birthYear }: ChartParts,
+	window?: BaziPaipanYearWindow,
+) {
+	const yearRange = computedYearRangeOf(yearRangeOf(fortune, birthYear), window);
 	const spans = dayunSpansOf(fortune);
 	const shenShaChart = shenShaChartOf(snapshot, birthOf(snapshot).gender);
 	const years = buildYears(
@@ -167,7 +184,7 @@ export function buildBaziPaipanView(
 		fortune: buildFortune(luck, timing, birth.year),
 		birthYear: birth.year,
 	};
-	const { yearRange, years, interactions } = timelineOf(parts);
+	const { yearRange, years, interactions } = timelineOf(parts, options.years);
 	return {
 		version: BAZI_PAIPAN_VIEW_VERSION,
 		reference,
