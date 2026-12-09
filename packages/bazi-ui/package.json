@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "NSH TSX components for BaZi (八字): the 7 × 13 排盘 sheet, the 大运 / 流年 / 流月 table, and birth-moment input for phones (wheels) and desktops (typed fields), computed by @iching/bazi.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

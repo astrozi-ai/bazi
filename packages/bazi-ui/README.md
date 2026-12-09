@@ -23,4 +23,4 @@ The components take the engine's view model as props. They do not compute charts
 
 > Pre-release: not published yet. See the [repository README](../../README.md).
 
-By [AstroZi](https://astrozi.ai) · MIT
+By [AstroZi](https://astrozi.ai) · Apache-2.0
