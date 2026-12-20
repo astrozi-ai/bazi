@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "mingli-ui",
+      "version": "0.2.0",
+      "source": "git+https://github.com/astrozi-ai/mingli-ui",
+      "commit": "bb2eac7876b30a51ad551e673327d71cabbcdfa3a4db7166cd2b44377c608458",
+      "dir": "github.com/astrozi-ai/mingli-ui/bb2eac7876b3",
+      "exports": {
+        "mingli-ui": "src/index.ts",
+        "mingli-ui/bazi": "src/bazi/index.ts",
+        "mingli-ui/charts": "src/charts/index.ts",
+        "mingli-ui/input": "src/input/index.ts",
+        "mingli-ui/ziwei": "src/ziwei/index.ts"
+      }
+    }
+  ]
+}
