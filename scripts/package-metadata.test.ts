@@ -20,12 +20,12 @@ describe.each(packageDirs)("packages/%s", (dir) => {
     expect(pkg.name).toMatch(/^@(iching|astrozi)\//);
   });
 
-  // Exports are Apache-2.0 with a NOTICE from fortune-algo #650 on; packages kept only here stay MIT.
-  test("carries its licence and ships its LICENSE and README", () => {
-    expect(pkg.license).toBe(EXPORTED.has(dir) ? "Apache-2.0" : "MIT");
-    expect(existsSync(join(pkgPath, "LICENSE"))).toBe(true);
+  // Every package is Apache-2.0 with its own NOTICE (author 2026-12-20: 「全部统一apache 2.0」).
+  test("is Apache-2.0 and ships its LICENSE, NOTICE and README", () => {
+    expect(pkg.license).toBe("Apache-2.0");
+    expect(readFileSync(join(pkgPath, "LICENSE"), "utf8")).toBe(readFileSync(join(root, "LICENSE"), "utf8"));
+    expect(existsSync(join(pkgPath, "NOTICE"))).toBe(true);
     expect(existsSync(join(pkgPath, "README.md"))).toBe(true);
-    if (EXPORTED.has(dir)) expect(existsSync(join(pkgPath, "NOTICE"))).toBe(true);
   });
 
   // Exported packages get provenance from `npm publish --provenance` in release.yml, not

@@ -18,4 +18,4 @@ NSH imports relative files only, not packages by name. In this repository the pl
 
 > Pre-release: not published yet. See the [repository README](../../README.md).
 
-By [AstroZi](https://astrozi.ai) · MIT
+By [AstroZi](https://astrozi.ai) · Apache-2.0

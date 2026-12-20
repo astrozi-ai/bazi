@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "NSH TSX components for 命理 apps, not tied to one system: snapping wheels, compact number fields, choice pairs, switch rows, a page header, and the theme tokens they read.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
