@@ -13,8 +13,7 @@
     "build": "tsc -p packages/bazi/tsconfig.build.json",
     "test": "bun --bun vitest run",
     "check": "bun run check:source && bun run lint && bun run typecheck && bun run build && bun run test",
-    "engine:nsh": "bun scripts/build-nsh-engine.ts",
-    "theme:playground": "bun scripts/theme/build-playground-theme.ts"
+    "engine:nsh": "bun scripts/build-nsh-engine.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

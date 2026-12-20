@@ -5,9 +5,8 @@ import { useSelection, useSheet } from "../engine/hooks";
 import type { Sheet } from "../engine/sheet";
 import { birthLine, CONVENTION_LINE, GENDER_LABELS } from "../model/labels";
 import { nav } from "../nav";
-import { FortuneTable } from "../../../packages/bazi-ui/src/FortuneTable";
-import { Header } from "../../../packages/ui/src/Header";
-import { PaipanGrid } from "../../../packages/bazi-ui/src/PaipanGrid";
+import { Header } from "mingli-ui";
+import { BaziPaipan } from "mingli-ui/bazi";
 import type { calendar } from "../../../packages/bazi/nsh/iching-bazi";
 
 const TITLE = "八字排盘";
@@ -74,12 +73,11 @@ function SheetView(props: { sheet: Sheet }) {
     <View class="w-full max-w-xl flex-1 self-center">
       <UserInfo sheet={props.sheet} />
       <Scroll class="flex-1 bg-card" contentClass="gap-2 pb-[env(safe-area-inset-bottom)]">
-        <PaipanGrid selection={selection.selection()} />
-        <FortuneTable
-          rows={selection.rows()}
-          glyphs={props.sheet.view.glyphs}
-          state={selection.fortune()}
-          onPress={selection.press}
+        <BaziPaipan
+          view={props.sheet.view}
+          selectedYear={selection.year()}
+          selection={selection.selection()}
+          onYearSelect={selection.year.set}
         />
         <View class="gap-0.5 px-3 py-2">
           <Text class="text-xs text-muted-foreground">{CONVENTION_LINE}</Text>

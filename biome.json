@@ -62,6 +62,7 @@
       "**/*.mjs",
       "!**/node_modules",
       "!**/dist",
+      "!**/.nsh",
       "!scripts/check-source.ts",
       "!packages/bazi"
     ]
