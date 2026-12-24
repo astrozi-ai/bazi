@@ -15,9 +15,9 @@
     },
     "packages/bazi": {
       "name": "@iching/bazi",
-      "version": "0.10.0",
+      "version": "0.11.2",
       "dependencies": {
-        "@iching/core": "0.7.0",
+        "@iching/core": "0.8.2",
       },
       "peerDependencies": {
         "zod": "^4.6.0",
@@ -58,7 +58,7 @@
 
     "@iching/bazi": ["@iching/bazi@workspace:packages/bazi"],
 
-    "@iching/core": ["@iching/core@0.7.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-Xm8uRSdMRH94m0M4Kt92PcgwLMHseXt64Dbbp1sYYPPlLTjjwIyN6VOeDhSsxrRCH3bXKw+38QJppulupLU3MA=="],
+    "@iching/core": ["@iching/core@0.8.2", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-I8GB2yH6UwFfLXnM1qQrlN7KtOPLb+VuIGEp+gmKnZa6TfdFk9Ke3kXbhCTpi/0tsv/ynDabrrhla61FWU4xmg=="],
 
     "@jridgewell/resolve-uri": ["@jridgewell/resolve-uri@3.1.3", "", {}, "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g=="],
 
