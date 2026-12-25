@@ -35,85 +35,85 @@
      {
       "stem": "乙",
       "branch": "亥",
-      "startAge": 8,
-      "endAge": 17,
+      "startAge": 9,
+      "endAge": 18,
       "startYear": 2008
      },
      {
       "stem": "甲",
       "branch": "戌",
-      "startAge": 18,
-      "endAge": 27,
+      "startAge": 19,
+      "endAge": 28,
       "startYear": 2018
      },
      {
       "stem": "癸",
       "branch": "酉",
-      "startAge": 28,
-      "endAge": 37,
+      "startAge": 29,
+      "endAge": 38,
       "startYear": 2028
      },
      {
       "stem": "壬",
       "branch": "申",
-      "startAge": 38,
-      "endAge": 47,
+      "startAge": 39,
+      "endAge": 48,
       "startYear": 2038
      },
      {
       "stem": "辛",
       "branch": "未",
-      "startAge": 48,
-      "endAge": 57,
+      "startAge": 49,
+      "endAge": 58,
       "startYear": 2048
      },
      {
       "stem": "庚",
       "branch": "午",
-      "startAge": 58,
-      "endAge": 67,
+      "startAge": 59,
+      "endAge": 68,
       "startYear": 2058
      },
      {
       "stem": "己",
       "branch": "巳",
-      "startAge": 68,
-      "endAge": 77,
+      "startAge": 69,
+      "endAge": 78,
       "startYear": 2068
      },
      {
       "stem": "戊",
       "branch": "辰",
-      "startAge": 78,
-      "endAge": 87,
+      "startAge": 79,
+      "endAge": 88,
       "startYear": 2078
      },
      {
       "stem": "丁",
       "branch": "卯",
-      "startAge": 88,
-      "endAge": 97,
+      "startAge": 89,
+      "endAge": 98,
       "startYear": 2088
      },
      {
       "stem": "丙",
       "branch": "寅",
-      "startAge": 98,
-      "endAge": 107,
+      "startAge": 99,
+      "endAge": 108,
       "startYear": 2098
      },
      {
       "stem": "乙",
       "branch": "丑",
-      "startAge": 108,
-      "endAge": 117,
+      "startAge": 109,
+      "endAge": 118,
       "startYear": 2108
      },
      {
       "stem": "甲",
       "branch": "子",
-      "startAge": 118,
-      "endAge": 127,
+      "startAge": 119,
+      "endAge": 128,
       "startYear": 2118
      }
     ]
@@ -3008,85 +3008,85 @@
      {
       "stem": "乙",
       "branch": "未",
-      "startAge": 7,
-      "endAge": 16,
+      "startAge": 8,
+      "endAge": 17,
       "startYear": 2008
      },
      {
       "stem": "丙",
       "branch": "申",
-      "startAge": 17,
-      "endAge": 26,
+      "startAge": 18,
+      "endAge": 27,
       "startYear": 2018
      },
      {
       "stem": "丁",
       "branch": "酉",
-      "startAge": 27,
-      "endAge": 36,
+      "startAge": 28,
+      "endAge": 37,
       "startYear": 2028
      },
      {
       "stem": "戊",
       "branch": "戌",
-      "startAge": 37,
-      "endAge": 46,
+      "startAge": 38,
+      "endAge": 47,
       "startYear": 2038
      },
      {
       "stem": "己",
       "branch": "亥",
-      "startAge": 47,
-      "endAge": 56,
+      "startAge": 48,
+      "endAge": 57,
       "startYear": 2048
      },
      {
       "stem": "庚",
       "branch": "子",
-      "startAge": 57,
-      "endAge": 66,
+      "startAge": 58,
+      "endAge": 67,
       "startYear": 2058
      },
      {
       "stem": "辛",
       "branch": "丑",
-      "startAge": 67,
-      "endAge": 76,
+      "startAge": 68,
+      "endAge": 77,
       "startYear": 2068
      },
      {
       "stem": "壬",
       "branch": "寅",
-      "startAge": 77,
-      "endAge": 86,
+      "startAge": 78,
+      "endAge": 87,
       "startYear": 2078
      },
      {
       "stem": "癸",
       "branch": "卯",
-      "startAge": 87,
-      "endAge": 96,
+      "startAge": 88,
+      "endAge": 97,
       "startYear": 2088
      },
      {
       "stem": "甲",
       "branch": "辰",
-      "startAge": 97,
-      "endAge": 106,
+      "startAge": 98,
+      "endAge": 107,
       "startYear": 2098
      },
      {
       "stem": "乙",
       "branch": "巳",
-      "startAge": 107,
-      "endAge": 116,
+      "startAge": 108,
+      "endAge": 117,
       "startYear": 2108
      },
      {
       "stem": "丙",
       "branch": "午",
-      "startAge": 117,
-      "endAge": 126,
+      "startAge": 118,
+      "endAge": 127,
       "startYear": 2118
      }
     ]

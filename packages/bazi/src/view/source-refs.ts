@@ -52,6 +52,12 @@ export const PAIPAN_VIEW_RULE_REFS: readonly PaipanViewRuleRef[] = [
 		note: "第 i 步大运占 startDate.year + 10i 起的十个公历年；换运实际在 startDate 的月份，表按年取整。",
 	},
 	{
+		id: "dayun-nominal-age",
+		status: "sourced",
+		sourceRef: "author_guidance: AstroZi, 2026-12-24「统一为虚岁」",
+		note: "大运行的岁数按虚岁（所占公历年 − 出生年 + 1），与流年、小运同一算法；起运「X岁X个月」是出生到起运的时长，不改。",
+	},
+	{
 		id: "liunian-calendar-year",
 		status: "unresolved",
 		sourceRef: "lineage: astrozi-ai/bazi packages/bazi/src/paipan/calendar.ts（yearGanZhi）",

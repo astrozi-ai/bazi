@@ -103,7 +103,9 @@ export interface BaziPaipanGlyphs {
 }
 
 export interface BaziPaipanFortuneDayun extends BaziPaipanGanZhi {
+	/** `startYear` 那年的虚岁，与该年流年格的 `age` 相同。 */
 	startAge: number;
+	/** `startYear + 9` 那年的虚岁。 */
 	endAge: number;
 	/** 这步大运在表上占的第一个公历年；占 `startYear..startYear + 9`。 */
 	startYear: number;
