@@ -36,14 +36,23 @@ export function requireTwelveDayun(luck: LuckInputSnapshot | null): LuckInputSna
 	return luck;
 }
 
-function dayunRow(luck: LuckInputSnapshot, timing: QiyunTiming): BaziPaipanFortuneDayun[] {
-	return luck.dayun.map((period, index) => ({
-		stem: period.stem.stem,
-		branch: period.branch.branch,
-		startAge: period.startAge,
-		endAge: period.endAge,
-		startYear: timing.startDateYear + 10 * index,
-	}));
+/** 大运按所占公历年计虚岁，与流年行同一算法（见 `source-refs.ts` 的 `dayun-nominal-age`）；快照的 `startAge` 是起运实岁，不进表。 */
+function dayunRow(
+	luck: LuckInputSnapshot,
+	timing: QiyunTiming,
+	birthYear: number,
+): BaziPaipanFortuneDayun[] {
+	return luck.dayun.map((period, index) => {
+		const startYear = timing.startDateYear + 10 * index;
+		const startAge = startYear - birthYear + 1;
+		return {
+			stem: period.stem.stem,
+			branch: period.branch.branch,
+			startAge,
+			endAge: startAge + 9,
+			startYear,
+		};
+	});
 }
 
 function xiaoyunOf(birthYear: number, firstDayunStartYear: number): BaziPaipanFortune["xiaoyun"] {
@@ -56,7 +65,7 @@ export function buildFortune(
 	timing: QiyunTiming,
 	birthYear: number,
 ): BaziPaipanFortune {
-	const dayun = dayunRow(requireTwelveDayun(luck), timing);
+	const dayun = dayunRow(requireTwelveDayun(luck), timing, birthYear);
 	const firstDayunStartYear = timing.startDateYear;
 	return { xiaoyun: xiaoyunOf(birthYear, firstDayunStartYear), firstDayunStartYear, dayun };
 }
