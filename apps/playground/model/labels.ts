@@ -1,5 +1,5 @@
 // The words the playground shows around the sheet.
-import { pad2 } from "../../../packages/bazi-ui/src/elements";
+import { pad2 } from "mingli-ui/input";
 import type { Sheet } from "../engine/sheet";
 
 export const GENDER_LABELS = { male: "乾造", female: "坤造" } as const;

@@ -1,5 +1,5 @@
 // Made-up moments that belong to no one, to try the sheet with.
-import type { BirthForm } from "../../../packages/bazi-ui/src/birth-form";
+import type { BirthForm } from "mingli-ui/input";
 
 export const SAMPLES: { id: string; label: string; form: BirthForm }[] = [
   { id: "a", label: "示例甲", form: { lunar: false, year: 2000, month: 1, isLeapMonth: false, day: 1, hour: 12, minute: 0, gender: "male" } },

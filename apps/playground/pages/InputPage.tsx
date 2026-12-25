@@ -1,22 +1,31 @@
 // A page: the birth moment in one card. Phones get wheels, desktops typed fields; both edit one form.
 import { platform, Scroll, signal, Text, View } from "nsh";
 import { Button, NavPage } from "nsh/base";
-import { type BirthForm, birthInputOf, normalizeForm, START_FORM } from "../../../packages/bazi-ui/src/birth-form";
+import { Header } from "mingli-ui";
+import {
+  type BirthForm,
+  type BirthFormCalendar,
+  birthInputOf,
+  DesktopBirthForm,
+  MobileBirthForm,
+  normalizeForm,
+  START_FORM,
+} from "mingli-ui/input";
+import { calendar } from "../../../packages/bazi/nsh/iching-bazi";
 import { SAMPLES } from "../engine/samples";
 import { nav } from "../nav";
-import { DesktopBirthForm } from "../../../packages/bazi-ui/src/DesktopBirthForm";
-import { Header } from "../../../packages/ui/src/Header";
-import { MobileBirthForm } from "../../../packages/bazi-ui/src/MobileBirthForm";
-import { calendar } from "../../../packages/bazi/nsh/iching-bazi";
 
 const TITLE = "八字排盘";
+
+/** The forms read the year's months and the hour's 时辰 from the engine's calendar. */
+const CALENDAR: BirthFormCalendar = calendar;
 
 export function InputPage() {
   const form = signal<BirthForm>(START_FORM);
   const problem = signal<string | null>(null);
   const patch = (changes: Partial<BirthForm>) => {
     problem.set(null);
-    form.update((current) => normalizeForm({ ...current, ...changes }));
+    form.update((current) => normalizeForm({ ...current, ...changes }, CALENDAR));
   };
   const submit = () => {
     const input = birthInputOf(form());
@@ -56,8 +65,8 @@ export function InputPage() {
             </View>
           </View>
 
-          <If when={platform.desktop} else={<MobileBirthForm form={form} patch={patch} />}>
-            <DesktopBirthForm form={form} patch={patch} submit={submit} refuse={(message) => problem.set(message)} />
+          <If when={platform.desktop} else={<MobileBirthForm form={form} patch={patch} calendar={CALENDAR} />}>
+            <DesktopBirthForm form={form} patch={patch} calendar={CALENDAR} submit={submit} refuse={(message) => problem.set(message)} />
           </If>
 
           <Button

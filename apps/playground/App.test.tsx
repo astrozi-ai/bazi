@@ -24,9 +24,9 @@ test("phone: wheels pick the moment and the engine charts it, cell for cell", as
   await app.waitFor("id:wheel-form");
   await app.press("id:sample-a");
   await app.press("id:submit");
-  await app.waitFor("id:paipan-grid");
+  await app.waitFor("id:bazi-pillar-table");
   expect(app.texts()).toContain("己卯 丙子 戊午 戊午");
-  await app.press("label:2008 乙亥");
+  await app.press("label:大运 2008 乙亥");
   const expected = goldenSelection(0, 2008);
   await app.waitFor(`text:${expected.columns.liunian.naYin}`);
   expect(app.texts()).toContain(expected.qiyun.ageText);
@@ -43,7 +43,7 @@ test("phone: the month wheel offers a leap month only in a year that has one", a
   await app.waitFor("label:月 闰四月");
   await app.press("label:月 闰四月");
   await app.press("id:submit");
-  await app.waitFor("id:paipan-grid");
+  await app.waitFor("id:bazi-pillar-table");
   expect(app.texts()).toContain("辛巳 甲午 己酉 戊辰");
   expect(app.texts().some((text) => text.includes("闰四月廿四"))).toBe(true);
 });
@@ -54,11 +54,11 @@ test("desktop: a typed moment and Return chart it", async () => {
   expect(app.count("id:wheel-form")).toBe(0);
   await app.type("id:field-moment", typedMoment(0));
   await app.submit("id:field-moment");
-  await app.waitFor("id:paipan-grid");
+  await app.waitFor("id:bazi-pillar-table");
   expect(app.texts()).toContain("己卯 丙子 戊午 戊午");
   await app.press("label:返回");
   await app.waitFor("id:field-moment");
-  expect(app.shows("id:paipan-grid")).toBe(false);
+  expect(app.shows("id:bazi-pillar-table")).toBe(false);
 });
 
 test("desktop: a moment that is not a date is refused, not guessed", async () => {
@@ -66,7 +66,7 @@ test("desktop: a moment that is not a date is refused, not guessed", async () =>
   await app.type("id:field-moment", "明年春天");
   await app.submit("id:field-moment");
   await app.waitFor("id:form-problem");
-  expect(app.shows("id:paipan-grid")).toBe(false);
+  expect(app.shows("id:bazi-pillar-table")).toBe(false);
 });
 
 test("desktop: 农历 offers its months as a list, the leap month included", async () => {
@@ -75,7 +75,7 @@ test("desktop: 农历 offers its months as a list, the leap month included", asy
   await app.waitFor("id:field-lunar-month");
   expect(app.texts()).toContain("闰四月");
   await app.press("id:submit");
-  await app.waitFor("id:paipan-grid");
+  await app.waitFor("id:bazi-pillar-table");
   expect(app.texts()).toContain("辛巳 甲午 己酉 戊辰");
 });
 
@@ -83,11 +83,11 @@ test("the 大运 row pages, and the 流月 row follows the selected year", async
   const app = await open("./App.tsx");
   await app.press("id:sample-a");
   await app.press("id:submit");
-  await app.waitFor("id:fortune-table");
-  await app.press("label:2008 乙亥");
+  await app.waitFor("id:bazi-fortune-table");
+  await app.press("label:大运 2008 乙亥");
   await app.waitFor("label:流月 立春 甲寅");
   await app.press("label:大运下一页");
-  await app.waitFor("label:2088 丁卯");
+  await app.waitFor("label:大运 2088 丁卯");
 });
 
 test("one moment is computed once, whichever calendar it was entered in", async () => {

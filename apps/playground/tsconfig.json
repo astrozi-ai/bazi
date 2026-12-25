@@ -1,4 +1,15 @@
 {
   "extends": "./.nsh/tsconfig.json",
+  "compilerOptions": {
+    // mingli-ui reads the view and calendar types by package name; they come from this repository's own engine
+    // build (`bun run engine:nsh`) and its @iching/core. The nsh paths of .nsh/tsconfig.json stay, since these replace them.
+    "paths": {
+      "nsh": ["./.nsh/types/nsh/index.d.ts"],
+      "nsh/*": ["./.nsh/types/nsh/*.d.ts"],
+      "@iching/bazi/view": ["../../packages/bazi/nsh/types/view/index.d.ts"],
+      "@iching/core/calendar": ["../../packages/bazi/node_modules/@iching/core/dist/calendar/index.d.ts"],
+      "*": ["./.nsh/types/*.d.ts"]
+    }
+  },
   "include": ["**/*.ts", "**/*.tsx"]
 }
